@@ -1,0 +1,55 @@
+# ==============================================================================
+# Dataset files & archives (NEVER commit MVTec AD data to Git)
+# ==============================================================================
+mvtec_anomaly_detection/
+data/raw/
+data/mvtec*/
+*.tar
+*.tar.gz
+*.tar.xz
+*.tgz
+*.zip
+*.7z
+
+# ==============================================================================
+# Model checkpoints, weights & large inference artifacts
+# (Note: *.npy, *.npz, *.pkl are intentionally NOT globally ignored so small
+#  statistical/evaluation outputs can still be tracked outside artifact dirs.)
+# ==============================================================================
+artifacts/
+checkpoints/
+weights/
+saved_models/
+outputs/models/
+*.pth
+*.pt
+*.ckpt
+*.safetensors
+*.onnx
+
+# ==============================================================================
+# Python environments & caches
+# ==============================================================================
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# ==============================================================================
+# IDE, OS & local tooling
+# ==============================================================================
+.kombai/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.env
+.env.local

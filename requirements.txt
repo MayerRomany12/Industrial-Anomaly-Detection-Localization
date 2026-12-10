@@ -1,0 +1,17 @@
+# ==============================================================================
+# Core portable dependencies for Phase 1 (Dataset & Data Pipeline)
+#
+# NOTE ON PYTORCH / TORCHVISION:
+# Install a compatible `torch` and `torchvision` pair for your hardware/OS
+# (CUDA, CPU, or MPS) from the official PyTorch guide BEFORE or alongside this
+# file: https://pytorch.org/get-started/locally/
+# Example (CUDA 12.4):
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124
+# Example (CPU only):
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+# ==============================================================================
+numpy>=1.26.0
+Pillow>=10.0.0
+matplotlib>=3.8.0
+pandas>=2.0.0
+pytest>=8.0.0

@@ -1,0 +1,708 @@
+{
+  "dataset": "MVTec Anomaly Detection (MVTec AD)",
+  "verified_at_utc": "2026-12-10T12:36:50Z",
+  "expected_categories": [
+    "bottle",
+    "cable",
+    "capsule",
+    "carpet",
+    "grid",
+    "hazelnut",
+    "leather",
+    "metal_nut",
+    "pill",
+    "screw",
+    "tile",
+    "toothbrush",
+    "transistor",
+    "wood",
+    "zipper"
+  ],
+  "status": "PASSED",
+  "error_count": 0,
+  "totals": {
+    "categories": 15,
+    "train_good": 3629,
+    "test_good": 467,
+    "test_anomalous": 1258,
+    "test_total": 1725,
+    "ground_truth_masks": 1258,
+    "total_images": 5354,
+    "defect_types_total": 73
+  },
+  "global_image_extensions": {
+    ".png": 5354
+  },
+  "global_mask_extensions": {
+    ".png": 1258
+  },
+  "categories": {
+    "bottle": {
+      "train_good": 209,
+      "test_good": 20,
+      "test_anomalous": 63,
+      "test_total": 83,
+      "ground_truth_masks": 63,
+      "num_defect_types": 3,
+      "defect_types": {
+        "broken_large": {
+          "images": 20,
+          "masks": 20
+        },
+        "broken_small": {
+          "images": 22,
+          "masks": 22
+        },
+        "contamination": {
+          "images": 21,
+          "masks": 21
+        }
+      },
+      "resolutions_hxw": {
+        "900x900": 292
+      },
+      "image_color_modes": {
+        "RGB": 292
+      },
+      "mask_color_modes": {
+        "L": 63
+      },
+      "image_extensions": {
+        ".png": 292
+      },
+      "mask_extensions": {
+        ".png": 63
+      }
+    },
+    "cable": {
+      "train_good": 224,
+      "test_good": 58,
+      "test_anomalous": 92,
+      "test_total": 150,
+      "ground_truth_masks": 92,
+      "num_defect_types": 8,
+      "defect_types": {
+        "bent_wire": {
+          "images": 13,
+          "masks": 13
+        },
+        "cable_swap": {
+          "images": 12,
+          "masks": 12
+        },
+        "combined": {
+          "images": 11,
+          "masks": 11
+        },
+        "cut_inner_insulation": {
+          "images": 14,
+          "masks": 14
+        },
+        "cut_outer_insulation": {
+          "images": 10,
+          "masks": 10
+        },
+        "missing_cable": {
+          "images": 12,
+          "masks": 12
+        },
+        "missing_wire": {
+          "images": 10,
+          "masks": 10
+        },
+        "poke_insulation": {
+          "images": 10,
+          "masks": 10
+        }
+      },
+      "resolutions_hxw": {
+        "1024x1024": 374
+      },
+      "image_color_modes": {
+        "RGB": 374
+      },
+      "mask_color_modes": {
+        "L": 92
+      },
+      "image_extensions": {
+        ".png": 374
+      },
+      "mask_extensions": {
+        ".png": 92
+      }
+    },
+    "capsule": {
+      "train_good": 219,
+      "test_good": 23,
+      "test_anomalous": 109,
+      "test_total": 132,
+      "ground_truth_masks": 109,
+      "num_defect_types": 5,
+      "defect_types": {
+        "crack": {
+          "images": 23,
+          "masks": 23
+        },
+        "faulty_imprint": {
+          "images": 22,
+          "masks": 22
+        },
+        "poke": {
+          "images": 21,
+          "masks": 21
+        },
+        "scratch": {
+          "images": 23,
+          "masks": 23
+        },
+        "squeeze": {
+          "images": 20,
+          "masks": 20
+        }
+      },
+      "resolutions_hxw": {
+        "1000x1000": 351
+      },
+      "image_color_modes": {
+        "RGB": 351
+      },
+      "mask_color_modes": {
+        "L": 109
+      },
+      "image_extensions": {
+        ".png": 351
+      },
+      "mask_extensions": {
+        ".png": 109
+      }
+    },
+    "carpet": {
+      "train_good": 280,
+      "test_good": 28,
+      "test_anomalous": 89,
+      "test_total": 117,
+      "ground_truth_masks": 89,
+      "num_defect_types": 5,
+      "defect_types": {
+        "color": {
+          "images": 19,
+          "masks": 19
+        },
+        "cut": {
+          "images": 17,
+          "masks": 17
+        },
+        "hole": {
+          "images": 17,
+          "masks": 17
+        },
+        "metal_contamination": {
+          "images": 17,
+          "masks": 17
+        },
+        "thread": {
+          "images": 19,
+          "masks": 19
+        }
+      },
+      "resolutions_hxw": {
+        "1024x1024": 397
+      },
+      "image_color_modes": {
+        "RGB": 397
+      },
+      "mask_color_modes": {
+        "L": 89
+      },
+      "image_extensions": {
+        ".png": 397
+      },
+      "mask_extensions": {
+        ".png": 89
+      }
+    },
+    "grid": {
+      "train_good": 264,
+      "test_good": 21,
+      "test_anomalous": 57,
+      "test_total": 78,
+      "ground_truth_masks": 57,
+      "num_defect_types": 5,
+      "defect_types": {
+        "bent": {
+          "images": 12,
+          "masks": 12
+        },
+        "broken": {
+          "images": 12,
+          "masks": 12
+        },
+        "glue": {
+          "images": 11,
+          "masks": 11
+        },
+        "metal_contamination": {
+          "images": 11,
+          "masks": 11
+        },
+        "thread": {
+          "images": 11,
+          "masks": 11
+        }
+      },
+      "resolutions_hxw": {
+        "1024x1024": 342
+      },
+      "image_color_modes": {
+        "L": 342
+      },
+      "mask_color_modes": {
+        "L": 57
+      },
+      "image_extensions": {
+        ".png": 342
+      },
+      "mask_extensions": {
+        ".png": 57
+      }
+    },
+    "hazelnut": {
+      "train_good": 391,
+      "test_good": 40,
+      "test_anomalous": 70,
+      "test_total": 110,
+      "ground_truth_masks": 70,
+      "num_defect_types": 4,
+      "defect_types": {
+        "crack": {
+          "images": 18,
+          "masks": 18
+        },
+        "cut": {
+          "images": 17,
+          "masks": 17
+        },
+        "hole": {
+          "images": 18,
+          "masks": 18
+        },
+        "print": {
+          "images": 17,
+          "masks": 17
+        }
+      },
+      "resolutions_hxw": {
+        "1024x1024": 501
+      },
+      "image_color_modes": {
+        "RGB": 501
+      },
+      "mask_color_modes": {
+        "L": 70
+      },
+      "image_extensions": {
+        ".png": 501
+      },
+      "mask_extensions": {
+        ".png": 70
+      }
+    },
+    "leather": {
+      "train_good": 245,
+      "test_good": 32,
+      "test_anomalous": 92,
+      "test_total": 124,
+      "ground_truth_masks": 92,
+      "num_defect_types": 5,
+      "defect_types": {
+        "color": {
+          "images": 19,
+          "masks": 19
+        },
+        "cut": {
+          "images": 19,
+          "masks": 19
+        },
+        "fold": {
+          "images": 17,
+          "masks": 17
+        },
+        "glue": {
+          "images": 19,
+          "masks": 19
+        },
+        "poke": {
+          "images": 18,
+          "masks": 18
+        }
+      },
+      "resolutions_hxw": {
+        "1024x1024": 369
+      },
+      "image_color_modes": {
+        "RGB": 369
+      },
+      "mask_color_modes": {
+        "L": 92
+      },
+      "image_extensions": {
+        ".png": 369
+      },
+      "mask_extensions": {
+        ".png": 92
+      }
+    },
+    "metal_nut": {
+      "train_good": 220,
+      "test_good": 22,
+      "test_anomalous": 93,
+      "test_total": 115,
+      "ground_truth_masks": 93,
+      "num_defect_types": 4,
+      "defect_types": {
+        "bent": {
+          "images": 25,
+          "masks": 25
+        },
+        "color": {
+          "images": 22,
+          "masks": 22
+        },
+        "flip": {
+          "images": 23,
+          "masks": 23
+        },
+        "scratch": {
+          "images": 23,
+          "masks": 23
+        }
+      },
+      "resolutions_hxw": {
+        "700x700": 335
+      },
+      "image_color_modes": {
+        "RGB": 335
+      },
+      "mask_color_modes": {
+        "L": 93
+      },
+      "image_extensions": {
+        ".png": 335
+      },
+      "mask_extensions": {
+        ".png": 93
+      }
+    },
+    "pill": {
+      "train_good": 267,
+      "test_good": 26,
+      "test_anomalous": 141,
+      "test_total": 167,
+      "ground_truth_masks": 141,
+      "num_defect_types": 7,
+      "defect_types": {
+        "color": {
+          "images": 25,
+          "masks": 25
+        },
+        "combined": {
+          "images": 17,
+          "masks": 17
+        },
+        "contamination": {
+          "images": 21,
+          "masks": 21
+        },
+        "crack": {
+          "images": 26,
+          "masks": 26
+        },
+        "faulty_imprint": {
+          "images": 19,
+          "masks": 19
+        },
+        "pill_type": {
+          "images": 9,
+          "masks": 9
+        },
+        "scratch": {
+          "images": 24,
+          "masks": 24
+        }
+      },
+      "resolutions_hxw": {
+        "800x800": 434
+      },
+      "image_color_modes": {
+        "RGB": 434
+      },
+      "mask_color_modes": {
+        "L": 141
+      },
+      "image_extensions": {
+        ".png": 434
+      },
+      "mask_extensions": {
+        ".png": 141
+      }
+    },
+    "screw": {
+      "train_good": 320,
+      "test_good": 41,
+      "test_anomalous": 119,
+      "test_total": 160,
+      "ground_truth_masks": 119,
+      "num_defect_types": 5,
+      "defect_types": {
+        "manipulated_front": {
+          "images": 24,
+          "masks": 24
+        },
+        "scratch_head": {
+          "images": 24,
+          "masks": 24
+        },
+        "scratch_neck": {
+          "images": 25,
+          "masks": 25
+        },
+        "thread_side": {
+          "images": 23,
+          "masks": 23
+        },
+        "thread_top": {
+          "images": 23,
+          "masks": 23
+        }
+      },
+      "resolutions_hxw": {
+        "1024x1024": 480
+      },
+      "image_color_modes": {
+        "L": 480
+      },
+      "mask_color_modes": {
+        "L": 119
+      },
+      "image_extensions": {
+        ".png": 480
+      },
+      "mask_extensions": {
+        ".png": 119
+      }
+    },
+    "tile": {
+      "train_good": 230,
+      "test_good": 33,
+      "test_anomalous": 84,
+      "test_total": 117,
+      "ground_truth_masks": 84,
+      "num_defect_types": 5,
+      "defect_types": {
+        "crack": {
+          "images": 17,
+          "masks": 17
+        },
+        "glue_strip": {
+          "images": 18,
+          "masks": 18
+        },
+        "gray_stroke": {
+          "images": 16,
+          "masks": 16
+        },
+        "oil": {
+          "images": 18,
+          "masks": 18
+        },
+        "rough": {
+          "images": 15,
+          "masks": 15
+        }
+      },
+      "resolutions_hxw": {
+        "840x840": 347
+      },
+      "image_color_modes": {
+        "RGB": 347
+      },
+      "mask_color_modes": {
+        "L": 84
+      },
+      "image_extensions": {
+        ".png": 347
+      },
+      "mask_extensions": {
+        ".png": 84
+      }
+    },
+    "toothbrush": {
+      "train_good": 60,
+      "test_good": 12,
+      "test_anomalous": 30,
+      "test_total": 42,
+      "ground_truth_masks": 30,
+      "num_defect_types": 1,
+      "defect_types": {
+        "defective": {
+          "images": 30,
+          "masks": 30
+        }
+      },
+      "resolutions_hxw": {
+        "1024x1024": 102
+      },
+      "image_color_modes": {
+        "RGB": 102
+      },
+      "mask_color_modes": {
+        "L": 30
+      },
+      "image_extensions": {
+        ".png": 102
+      },
+      "mask_extensions": {
+        ".png": 30
+      }
+    },
+    "transistor": {
+      "train_good": 213,
+      "test_good": 60,
+      "test_anomalous": 40,
+      "test_total": 100,
+      "ground_truth_masks": 40,
+      "num_defect_types": 4,
+      "defect_types": {
+        "bent_lead": {
+          "images": 10,
+          "masks": 10
+        },
+        "cut_lead": {
+          "images": 10,
+          "masks": 10
+        },
+        "damaged_case": {
+          "images": 10,
+          "masks": 10
+        },
+        "misplaced": {
+          "images": 10,
+          "masks": 10
+        }
+      },
+      "resolutions_hxw": {
+        "1024x1024": 313
+      },
+      "image_color_modes": {
+        "RGB": 313
+      },
+      "mask_color_modes": {
+        "L": 40
+      },
+      "image_extensions": {
+        ".png": 313
+      },
+      "mask_extensions": {
+        ".png": 40
+      }
+    },
+    "wood": {
+      "train_good": 247,
+      "test_good": 19,
+      "test_anomalous": 60,
+      "test_total": 79,
+      "ground_truth_masks": 60,
+      "num_defect_types": 5,
+      "defect_types": {
+        "color": {
+          "images": 8,
+          "masks": 8
+        },
+        "combined": {
+          "images": 11,
+          "masks": 11
+        },
+        "hole": {
+          "images": 10,
+          "masks": 10
+        },
+        "liquid": {
+          "images": 10,
+          "masks": 10
+        },
+        "scratch": {
+          "images": 21,
+          "masks": 21
+        }
+      },
+      "resolutions_hxw": {
+        "1024x1024": 326
+      },
+      "image_color_modes": {
+        "RGB": 326
+      },
+      "mask_color_modes": {
+        "L": 60
+      },
+      "image_extensions": {
+        ".png": 326
+      },
+      "mask_extensions": {
+        ".png": 60
+      }
+    },
+    "zipper": {
+      "train_good": 240,
+      "test_good": 32,
+      "test_anomalous": 119,
+      "test_total": 151,
+      "ground_truth_masks": 119,
+      "num_defect_types": 7,
+      "defect_types": {
+        "broken_teeth": {
+          "images": 19,
+          "masks": 19
+        },
+        "combined": {
+          "images": 16,
+          "masks": 16
+        },
+        "fabric_border": {
+          "images": 17,
+          "masks": 17
+        },
+        "fabric_interior": {
+          "images": 16,
+          "masks": 16
+        },
+        "rough": {
+          "images": 17,
+          "masks": 17
+        },
+        "split_teeth": {
+          "images": 18,
+          "masks": 18
+        },
+        "squeezed_teeth": {
+          "images": 16,
+          "masks": 16
+        }
+      },
+      "resolutions_hxw": {
+        "1024x1024": 391
+      },
+      "image_color_modes": {
+        "L": 391
+      },
+      "mask_color_modes": {
+        "L": 119
+      },
+      "image_extensions": {
+        ".png": 391
+      },
+      "mask_extensions": {
+        ".png": 119
+      }
+    }
+  }
+}
