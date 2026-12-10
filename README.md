@@ -152,12 +152,53 @@ For complete documentation, see:
 
 ---
 
-## Git Workflow (Team Rules)
+## Team Onboarding & Collaboration Guide (Start Here!)
 
-- Never push model experiments directly to `main`.
-- Branch off `main` using feature branches:
-  - `feature/autoencoder` (Galal)
-  - `feature/padim` (Sedeq)
-  - `feature/patchcore` (Menna)
-- Open a Pull Request targeting `main` for review and merge.
-- Keep dataset files and large model checkpoints/memory banks outside ordinary Git commits (`.gitignore` protects dataset & artifact directories).
+Everything in Phase 1 (`src/data/` and `src/models/base.py`) is ready so **Galal**, **Sedeq**, **Menna**, and **Areej** can begin training and evaluation immediately without rewriting any data loading, resizing, splitting, or mask-alignment code.
+
+### 1. Dataset Setup (Required Locally or on Google Drive)
+Because MVTec AD is ~5 GB and strictly excluded from Git (`.gitignore`), each contributor needs a local copy of the extracted dataset (or a shared team Google Drive copy if training on Google Colab):
+- **Local machine**: Extract into `./mvtec_anomaly_detection/` at the repo root (or place it anywhere and set the `MVTEC_ROOT` environment variable).
+- **Google Colab**: Mount Google Drive and pass `root="/content/drive/MyDrive/mvtec_anomaly_detection"` to `create_dataloaders(...)`.
+- Verify dataset integrity once after placing it:
+  ```bash
+  python scripts/verify_dataset.py
+  ```
+
+### 2. Keeping Environments Consistent Across Teammates
+- Always use an isolated virtual environment (`.venv`) locally rather than global Python.
+- Install `torch` + `torchvision` matching your own OS/GPU from the official PyTorch selector first, then run:
+  ```bash
+  pip install -r requirements.txt
+  ```
+- **Adding new libraries**: If your model or evaluation stage requires an extra package (e.g., `scikit-learn`, `scipy`, `timm`), add it with a clean minimum version to `requirements.txt` inside your Pull Request so teammates pick it up with `pip install -r requirements.txt`.
+- **Running on Google Colab**: PyTorch + CUDA are preinstalled in Colab runtimes. Simply clone the repo, install any missing lightweight packages, and import directly:
+  ```python
+  !git clone https://github.com/MayerRomany12/Industrial-Anomaly-Detection-Localization.git
+  %cd Industrial-Anomaly-Detection-Localization
+  from src.data import create_dataloaders
+  ```
+
+### 3. Branch, Code & Notebook Ownership (Zero Merge Conflicts)
+Each member works on their own feature branch and owns **both** a reusable Python package under `src/` **and** a training/deliverable Jupyter Notebook under `notebooks/`:
+
+| Owner | Feature Branch | Reusable Code (Imported by Eval & FastAPI) | Training / Deliverable Notebook |
+| :--- | :--- | :--- | :--- |
+| **Mayer** (Done) | `main` | `src/data/` + `src/models/base.py` | `notebooks/01_dataset_and_data_pipeline.ipynb` |
+| **Galal** (Autoencoder) | `feature/autoencoder` | `src/models/autoencoder/` | `notebooks/02_autoencoder_training.ipynb` |
+| **Sedeq** (PaDiM) | `feature/padim` | `src/models/padim/` | `notebooks/03_padim_training.ipynb` |
+| **Menna** (PatchCore) | `feature/patchcore` | `src/models/patchcore/` | `notebooks/04_patchcore_training.ipynb` |
+| **Areej** (Evaluation) | `feature/evaluation` | `src/evaluation/` | `notebooks/05_evaluation_and_comparison.ipynb` |
+
+> **Why keep model classes in `src/models/<model>/` in addition to your Notebook?**
+> Notebooks are great for training, visual inspection, and project submission, but **Evaluation (Areej)** and the **FastAPI Backend (Mayer)** cannot `import` directly from `.ipynb` files. Put your model architecture, checkpoint reloader, and standardized `predict() -> PredictionResult` inside `src/models/<model>/`, then call it from your training notebook!
+
+### 4. Git Pull Request & Large Artifact Rules
+- Create your branch from the latest `main`:
+  ```bash
+  git checkout main
+  git pull origin main
+  git checkout -b feature/<your-task>
+  ```
+- Never push directly to `main`; open a **Pull Request targeting `main`** for review and merge.
+- **Never commit dataset files or large model artifacts** (`checkpoints/`, `artifacts/`, `weights/`, `*.pth`, `*.pt`, `*.ckpt`). Share large checkpoints/memory banks via the team's shared cloud storage (Google Drive) along with each `(model, category)` `ModelConfig` JSON file.
