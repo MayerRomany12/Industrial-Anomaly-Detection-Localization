@@ -1,0 +1,1188 @@
+{
+  "model": "efficientad_m",
+  "macro_average": {
+    "aggregation": "macro_average",
+    "num_categories": 15,
+    "image_auroc": 0.95409,
+    "pixel_auroc": 0.948694,
+    "image_precision": 0.954459,
+    "image_recall": 0.83406,
+    "image_f1": 0.865427,
+    "pixel_precision": 0.356253,
+    "pixel_recall": 0.840096,
+    "pixel_f1": 0.448901,
+    "inference_time_ms": 48.4052
+  },
+  "categories": [
+    {
+      "category": "bottle",
+      "test_samples": 83,
+      "test_normal": 20,
+      "test_anomalous": 63,
+      "image_auroc": 0.994444,
+      "pixel_auroc": 0.947168,
+      "image_precision": 0.968254,
+      "image_recall": 0.968254,
+      "image_f1": 0.968254,
+      "pixel_precision": 0.543405,
+      "pixel_recall": 0.864877,
+      "pixel_f1": 0.667449,
+      "inference_time_ms": 47.524,
+      "inference_time_std_ms": 1.427,
+      "device": "cuda",
+      "batch_size_eval": 1,
+      "train_steps": 5000,
+      "batch_size": 1,
+      "use_amp": true,
+      "train_duration_s": 899.35,
+      "steps_per_sec": 5.56,
+      "peak_vram_mb": 2125.39,
+      "image_threshold": 0.1997911900281905,
+      "pixel_threshold": 0.03215785700827836,
+      "final_train_loss": 2.492758796930313,
+      "final_val_loss": 2.828845461209615,
+      "sample_predictions": [
+        {
+          "image_path": "000.png",
+          "true_label": 0,
+          "defect_type": "good",
+          "model_name": "efficientad",
+          "category": "bottle",
+          "status": "Normal",
+          "anomaly_score": 0.08335398882627487,
+          "anomaly_map_size": [
+            900,
+            900
+          ],
+          "inference_time_ms": 377.2642000003543,
+          "image_threshold": 0.1997911900281905,
+          "pixel_threshold": 0.03215785700827836
+        },
+        {
+          "image_path": "000.png",
+          "true_label": 1,
+          "defect_type": "broken_large",
+          "model_name": "efficientad",
+          "category": "bottle",
+          "status": "Anomaly",
+          "anomaly_score": 0.5833301544189453,
+          "anomaly_map_size": [
+            900,
+            900
+          ],
+          "inference_time_ms": 55.04709999968327,
+          "image_threshold": 0.1997911900281905,
+          "pixel_threshold": 0.03215785700827836
+        },
+        {
+          "image_path": "011.png",
+          "true_label": 1,
+          "defect_type": "broken_small",
+          "model_name": "efficientad",
+          "category": "bottle",
+          "status": "Anomaly",
+          "anomaly_score": 0.7001888155937195,
+          "anomaly_map_size": [
+            900,
+            900
+          ],
+          "inference_time_ms": 55.663600000116276,
+          "image_threshold": 0.1997911900281905,
+          "pixel_threshold": 0.03215785700827836
+        }
+      ]
+    },
+    {
+      "category": "cable",
+      "test_samples": 150,
+      "test_normal": 58,
+      "test_anomalous": 92,
+      "image_auroc": 0.958958,
+      "pixel_auroc": 0.968115,
+      "image_precision": 0.878788,
+      "image_recall": 0.945652,
+      "image_f1": 0.910995,
+      "pixel_precision": 0.451478,
+      "pixel_recall": 0.858903,
+      "pixel_f1": 0.591852,
+      "inference_time_ms": 46.761,
+      "inference_time_std_ms": 0.546,
+      "device": "cuda",
+      "batch_size_eval": 1,
+      "train_steps": 5000,
+      "batch_size": 1,
+      "use_amp": true,
+      "train_duration_s": 847.28,
+      "steps_per_sec": 5.9,
+      "peak_vram_mb": 1109.47,
+      "image_threshold": 0.165020403265953,
+      "pixel_threshold": 0.03482689425349239,
+      "final_train_loss": 3.8947181289196013,
+      "final_val_loss": 4.096953233083089,
+      "sample_predictions": [
+        {
+          "image_path": "000.png",
+          "true_label": 0,
+          "defect_type": "good",
+          "model_name": "efficientad",
+          "category": "cable",
+          "status": "Normal",
+          "anomaly_score": 0.16103017330169678,
+          "anomaly_map_size": [
+            1024,
+            1024
+          ],
+          "inference_time_ms": 287.5982000005024,
+          "image_threshold": 0.165020403265953,
+          "pixel_threshold": 0.03482689425349239
+        },
+        {
+          "image_path": "000.png",
+          "true_label": 1,
+          "defect_type": "bent_wire",
+          "model_name": "efficientad",
+          "category": "cable",
+          "status": "Anomaly",
+          "anomaly_score": 0.6590661406517029,
+          "anomaly_map_size": [
+            1024,
+            1024
+          ],
+          "inference_time_ms": 54.28699999993114,
+          "image_threshold": 0.165020403265953,
+          "pixel_threshold": 0.03482689425349239
+        },
+        {
+          "image_path": "010.png",
+          "true_label": 1,
+          "defect_type": "cut_inner_insulation",
+          "model_name": "efficientad",
+          "category": "cable",
+          "status": "Anomaly",
+          "anomaly_score": 0.5335230231285095,
+          "anomaly_map_size": [
+            1024,
+            1024
+          ],
+          "inference_time_ms": 51.92619999979797,
+          "image_threshold": 0.165020403265953,
+          "pixel_threshold": 0.03482689425349239
+        }
+      ]
+    },
+    {
+      "category": "capsule",
+      "test_samples": 132,
+      "test_normal": 23,
+      "test_anomalous": 109,
+      "image_auroc": 0.822098,
+      "pixel_auroc": 0.872909,
+      "image_precision": 1.0,
+      "image_recall": 0.376147,
+      "image_f1": 0.546667,
+      "pixel_precision": 0.212928,
+      "pixel_recall": 0.676569,
+      "pixel_f1": 0.323915,
+      "inference_time_ms": 47.052,
+      "inference_time_std_ms": 1.537,
+      "device": "cuda",
+      "batch_size_eval": 1,
+      "train_steps": 5000,
+      "batch_size": 1,
+      "use_amp": true,
+      "train_duration_s": 859.55,
+      "steps_per_sec": 5.82,
+      "peak_vram_mb": 1108.74,
+      "image_threshold": 0.5322162657976152,
+      "pixel_threshold": 0.026699789017438857,
+      "final_train_loss": 1.5548421564102173,
+      "final_val_loss": 1.3901244401931763,
+      "sample_predictions": [
+        {
+          "image_path": "000.png",
+          "true_label": 0,
+          "defect_type": "good",
+          "model_name": "efficientad",
+          "category": "capsule",
+          "status": "Normal",
+          "anomaly_score": 0.2555221617221832,
+          "anomaly_map_size": [
+            1000,
+            1000
+          ],
+          "inference_time_ms": 388.67690000006405,
+          "image_threshold": 0.5322162657976152,
+          "pixel_threshold": 0.026699789017438857
+        },
+        {
+          "image_path": "000.png",
+          "true_label": 1,
+          "defect_type": "crack",
+          "model_name": "efficientad",
+          "category": "capsule",
+          "status": "Normal",
+          "anomaly_score": 0.39368996024131775,
+          "anomaly_map_size": [
+            1000,
+            1000
+          ],
+          "inference_time_ms": 54.306699999870034,
+          "image_threshold": 0.5322162657976152,
+          "pixel_threshold": 0.026699789017438857
+        },
+        {
+          "image_path": "009.png",
+          "true_label": 1,
+          "defect_type": "poke",
+          "model_name": "efficientad",
+          "category": "capsule",
+          "status": "Anomaly",
+          "anomaly_score": 0.7509661912918091,
+          "anomaly_map_size": [
+            1000,
+            1000
+          ],
+          "inference_time_ms": 54.9778000004153,
+          "image_threshold": 0.5322162657976152,
+          "pixel_threshold": 0.026699789017438857
+        }
+      ]
+    },
+    {
+      "category": "carpet",
+      "test_samples": 117,
+      "test_normal": 28,
+      "test_anomalous": 89,
+      "image_auroc": 0.986356,
+      "pixel_auroc": 0.975818,
+      "image_precision": 0.878788,
+      "image_recall": 0.977528,
+      "image_f1": 0.925532,
+      "pixel_precision": 0.061506,
+      "pixel_recall": 0.969843,
+      "pixel_f1": 0.115676,
+      "inference_time_ms": 47.552,
+      "inference_time_std_ms": 1.95,
+      "device": "cuda",
+      "batch_size_eval": 1,
+      "train_steps": 5000,
+      "batch_size": 1,
+      "use_amp": true,
+      "train_duration_s": 871.15,
+      "steps_per_sec": 5.74,
+      "peak_vram_mb": 1110.95,
+      "image_threshold": 0.21282560750842094,
+      "pixel_threshold": 0.029104034509509907,
+      "final_train_loss": 7.3852918601036075,
+      "final_val_loss": 7.860432147979736,
+      "sample_predictions": [
+        {
+          "image_path": "000.png",
+          "true_label": 0,
+          "defect_type": "good",
+          "model_name": "efficientad",
+          "category": "carpet",
+          "status": "Normal",
+          "anomaly_score": 0.10045663267374039,
+          "anomaly_map_size": [
+            1024,
+            1024
+          ],
+          "inference_time_ms": 391.9912999999724,
+          "image_threshold": 0.21282560750842094,
+          "pixel_threshold": 0.029104034509509907
+        },
+        {
+          "image_path": "000.png",
+          "true_label": 1,
+          "defect_type": "color",
+          "model_name": "efficientad",
+          "category": "carpet",
+          "status": "Anomaly",
+          "anomaly_score": 0.9077575206756592,
+          "anomaly_map_size": [
+            1024,
+            1024
+          ],
+          "inference_time_ms": 55.49269999937678,
+          "image_threshold": 0.21282560750842094,
+          "pixel_threshold": 0.029104034509509907
+        },
+        {
+          "image_path": "008.png",
+          "true_label": 1,
+          "defect_type": "hole",
+          "model_name": "efficientad",
+          "category": "carpet",
+          "status": "Anomaly",
+          "anomaly_score": 2.3231184482574463,
+          "anomaly_map_size": [
+            1024,
+            1024
+          ],
+          "inference_time_ms": 55.268299999625015,
+          "image_threshold": 0.21282560750842094,
+          "pixel_threshold": 0.029104034509509907
+        }
+      ]
+    },
+    {
+      "category": "grid",
+      "test_samples": 78,
+      "test_normal": 21,
+      "test_anomalous": 57,
+      "image_auroc": 0.994152,
+      "pixel_auroc": 0.978152,
+      "image_precision": 1.0,
+      "image_recall": 0.982456,
+      "image_f1": 0.99115,
+      "pixel_precision": 0.091133,
+      "pixel_recall": 0.927226,
+      "pixel_f1": 0.165955,
+      "inference_time_ms": 46.948,
+      "inference_time_std_ms": 0.503,
+      "device": "cuda",
+      "batch_size_eval": 1,
+      "train_steps": 5000,
+      "batch_size": 1,
+      "use_amp": true,
+      "train_duration_s": 837.17,
+      "steps_per_sec": 5.97,
+      "peak_vram_mb": 1109.7,
+      "image_threshold": 0.3370847702026366,
+      "pixel_threshold": 0.03915598899126038,
+      "final_train_loss": 2.847620803594589,
+      "final_val_loss": 3.306043420519148,
+      "sample_predictions": [
+        {
+          "image_path": "000.png",
+          "true_label": 0,
+          "defect_type": "good",
+          "model_name": "efficientad",
+          "category": "grid",
+          "status": "Normal",
+          "anomaly_score": 0.04815259203314781,
+          "anomaly_map_size": [
+            1024,
+            1024
+          ],
+          "inference_time_ms": 328.74660000015865,
+          "image_threshold": 0.3370847702026366,
+          "pixel_threshold": 0.03915598899126038
+        },
+        {
+          "image_path": "000.png",
+          "true_label": 1,
+          "defect_type": "bent",
+          "model_name": "efficientad",
+          "category": "grid",
+          "status": "Anomaly",
+          "anomaly_score": 0.870299220085144,
+          "anomaly_map_size": [
+            1024,
+            1024
+          ],
+          "inference_time_ms": 54.28360000041721,
+          "image_threshold": 0.3370847702026366,
+          "pixel_threshold": 0.03915598899126038
+        },
+        {
+          "image_path": "004.png",
+          "true_label": 1,
+          "defect_type": "glue",
+          "model_name": "efficientad",
+          "category": "grid",
+          "status": "Anomaly",
+          "anomaly_score": 0.6751777529716492,
+          "anomaly_map_size": [
+            1024,
+            1024
+          ],
+          "inference_time_ms": 49.8291000003519,
+          "image_threshold": 0.3370847702026366,
+          "pixel_threshold": 0.03915598899126038
+        }
+      ]
+    },
+    {
+      "category": "hazelnut",
+      "test_samples": 110,
+      "test_normal": 40,
+      "test_anomalous": 70,
+      "image_auroc": 0.925,
+      "pixel_auroc": 0.882202,
+      "image_precision": 0.978723,
+      "image_recall": 0.657143,
+      "image_f1": 0.786325,
+      "pixel_precision": 0.522643,
+      "pixel_recall": 0.712095,
+      "pixel_f1": 0.602835,
+      "inference_time_ms": 46.758,
+      "inference_time_std_ms": 0.783,
+      "device": "cuda",
+      "batch_size_eval": 1,
+      "train_steps": 5000,
+      "batch_size": 1,
+      "use_amp": true,
+      "train_duration_s": 855.52,
+      "steps_per_sec": 5.84,
+      "peak_vram_mb": 1202.99,
+      "image_threshold": 0.18196584731340398,
+      "pixel_threshold": 0.03202460404485469,
+      "final_train_loss": 1.781020221233368,
+      "final_val_loss": 1.6286260962486268,
+      "sample_predictions": [
+        {
+          "image_path": "000.png",
+          "true_label": 0,
+          "defect_type": "good",
+          "model_name": "efficientad",
+          "category": "hazelnut",
+          "status": "Normal",
+          "anomaly_score": 0.00886595156043768,
+          "anomaly_map_size": [
+            1024,
+            1024
+          ],
+          "inference_time_ms": 323.09559999885096,
+          "image_threshold": 0.18196584731340398,
+          "pixel_threshold": 0.03202460404485469
+        },
+        {
+          "image_path": "000.png",
+          "true_label": 1,
+          "defect_type": "crack",
+          "model_name": "efficientad",
+          "category": "hazelnut",
+          "status": "Anomaly",
+          "anomaly_score": 0.7833054661750793,
+          "anomaly_map_size": [
+            1024,
+            1024
+          ],
+          "inference_time_ms": 54.9726000008377,
+          "image_threshold": 0.18196584731340398,
+          "pixel_threshold": 0.03202460404485469
+        },
+        {
+          "image_path": "000.png",
+          "true_label": 1,
+          "defect_type": "hole",
+          "model_name": "efficientad",
+          "category": "hazelnut",
+          "status": "Anomaly",
+          "anomaly_score": 0.9444941282272339,
+          "anomaly_map_size": [
+            1024,
+            1024
+          ],
+          "inference_time_ms": 54.395699999076896,
+          "image_threshold": 0.18196584731340398,
+          "pixel_threshold": 0.03202460404485469
+        }
+      ]
+    },
+    {
+      "category": "leather",
+      "test_samples": 124,
+      "test_normal": 32,
+      "test_anomalous": 92,
+      "image_auroc": 0.967052,
+      "pixel_auroc": 0.976959,
+      "image_precision": 0.793103,
+      "image_recall": 1.0,
+      "image_f1": 0.884615,
+      "pixel_precision": 0.015787,
+      "pixel_recall": 0.977595,
+      "pixel_f1": 0.031073,
+      "inference_time_ms": 47.063,
+      "inference_time_std_ms": 0.713,
+      "device": "cuda",
+      "batch_size_eval": 1,
+      "train_steps": 5000,
+      "batch_size": 1,
+      "use_amp": true,
+      "train_duration_s": 845.44,
+      "steps_per_sec": 5.91,
+      "peak_vram_mb": 1112.81,
+      "image_threshold": 0.26040509343147245,
+      "pixel_threshold": 0.034801158495247286,
+      "final_train_loss": 5.816300624132157,
+      "final_val_loss": 4.955483504704067,
+      "sample_predictions": [
+        {
+          "image_path": "000.png",
+          "true_label": 0,
+          "defect_type": "good",
+          "model_name": "efficientad",
+          "category": "leather",
+          "status": "Anomaly",
+          "anomaly_score": 0.7468359470367432,
+          "anomaly_map_size": [
+            1024,
+            1024
+          ],
+          "inference_time_ms": 376.29070000002685,
+          "image_threshold": 0.26040509343147245,
+          "pixel_threshold": 0.034801158495247286
+        },
+        {
+          "image_path": "000.png",
+          "true_label": 1,
+          "defect_type": "color",
+          "model_name": "efficientad",
+          "category": "leather",
+          "status": "Anomaly",
+          "anomaly_score": 6.234792232513428,
+          "anomaly_map_size": [
+            1024,
+            1024
+          ],
+          "inference_time_ms": 55.15869999908318,
+          "image_threshold": 0.26040509343147245,
+          "pixel_threshold": 0.034801158495247286
+        },
+        {
+          "image_path": "008.png",
+          "true_label": 1,
+          "defect_type": "fold",
+          "model_name": "efficientad",
+          "category": "leather",
+          "status": "Anomaly",
+          "anomaly_score": 3.3008384704589844,
+          "anomaly_map_size": [
+            1024,
+            1024
+          ],
+          "inference_time_ms": 55.09350000102131,
+          "image_threshold": 0.26040509343147245,
+          "pixel_threshold": 0.034801158495247286
+        }
+      ]
+    },
+    {
+      "category": "metal_nut",
+      "test_samples": 115,
+      "test_normal": 22,
+      "test_anomalous": 93,
+      "image_auroc": 0.958944,
+      "pixel_auroc": 0.955329,
+      "image_precision": 0.967391,
+      "image_recall": 0.956989,
+      "image_f1": 0.962162,
+      "pixel_precision": 0.744332,
+      "pixel_recall": 0.80988,
+      "pixel_f1": 0.775724,
+      "inference_time_ms": 47.323,
+      "inference_time_std_ms": 1.24,
+      "device": "cuda",
+      "batch_size_eval": 1,
+      "train_steps": 5000,
+      "batch_size": 1,
+      "use_amp": true,
+      "train_duration_s": 846.18,
+      "steps_per_sec": 5.91,
+      "peak_vram_mb": 1109.66,
+      "image_threshold": 0.1864362470805645,
+      "pixel_threshold": 0.04314038299024128,
+      "final_train_loss": 3.766043683052063,
+      "final_val_loss": 4.117614984512329,
+      "sample_predictions": [
+        {
+          "image_path": "000.png",
+          "true_label": 0,
+          "defect_type": "good",
+          "model_name": "efficientad",
+          "category": "metal_nut",
+          "status": "Normal",
+          "anomaly_score": 0.16556428372859955,
+          "anomaly_map_size": [
+            700,
+            700
+          ],
+          "inference_time_ms": 283.64329999931215,
+          "image_threshold": 0.1864362470805645,
+          "pixel_threshold": 0.04314038299024128
+        },
+        {
+          "image_path": "000.png",
+          "true_label": 1,
+          "defect_type": "bent",
+          "model_name": "efficientad",
+          "category": "metal_nut",
+          "status": "Anomaly",
+          "anomaly_score": 0.8937846422195435,
+          "anomaly_map_size": [
+            700,
+            700
+          ],
+          "inference_time_ms": 54.028300000936724,
+          "image_threshold": 0.1864362470805645,
+          "pixel_threshold": 0.04314038299024128
+        },
+        {
+          "image_path": "021.png",
+          "true_label": 1,
+          "defect_type": "color",
+          "model_name": "efficientad",
+          "category": "metal_nut",
+          "status": "Anomaly",
+          "anomaly_score": 0.24101801216602325,
+          "anomaly_map_size": [
+            700,
+            700
+          ],
+          "inference_time_ms": 54.209300000366056,
+          "image_threshold": 0.1864362470805645,
+          "pixel_threshold": 0.04314038299024128
+        }
+      ]
+    },
+    {
+      "category": "pill",
+      "test_samples": 167,
+      "test_normal": 26,
+      "test_anomalous": 141,
+      "image_auroc": 0.973813,
+      "pixel_auroc": 0.966844,
+      "image_precision": 1.0,
+      "image_recall": 0.751773,
+      "image_f1": 0.8583,
+      "pixel_precision": 0.501203,
+      "pixel_recall": 0.85226,
+      "pixel_f1": 0.631203,
+      "inference_time_ms": 46.644,
+      "inference_time_std_ms": 0.819,
+      "device": "cuda",
+      "batch_size_eval": 1,
+      "train_steps": 5000,
+      "batch_size": 1,
+      "use_amp": true,
+      "train_duration_s": 843.78,
+      "steps_per_sec": 5.93,
+      "peak_vram_mb": 1110.94,
+      "image_threshold": 0.33572372198104855,
+      "pixel_threshold": 0.04261632472276644,
+      "final_train_loss": 3.7772148797512055,
+      "final_val_loss": 4.006924458912441,
+      "sample_predictions": [
+        {
+          "image_path": "000.png",
+          "true_label": 0,
+          "defect_type": "good",
+          "model_name": "efficientad",
+          "category": "pill",
+          "status": "Normal",
+          "anomaly_score": 0.10452360659837723,
+          "anomaly_map_size": [
+            800,
+            800
+          ],
+          "inference_time_ms": 355.10319999957574,
+          "image_threshold": 0.33572372198104855,
+          "pixel_threshold": 0.04261632472276644
+        },
+        {
+          "image_path": "000.png",
+          "true_label": 1,
+          "defect_type": "color",
+          "model_name": "efficientad",
+          "category": "pill",
+          "status": "Anomaly",
+          "anomaly_score": 0.6889181733131409,
+          "anomaly_map_size": [
+            800,
+            800
+          ],
+          "inference_time_ms": 54.11869999988994,
+          "image_threshold": 0.33572372198104855,
+          "pixel_threshold": 0.04261632472276644
+        },
+        {
+          "image_path": "007.png",
+          "true_label": 1,
+          "defect_type": "crack",
+          "model_name": "efficientad",
+          "category": "pill",
+          "status": "Anomaly",
+          "anomaly_score": 0.40878498554229736,
+          "anomaly_map_size": [
+            800,
+            800
+          ],
+          "inference_time_ms": 54.555599999730475,
+          "image_threshold": 0.33572372198104855,
+          "pixel_threshold": 0.04261632472276644
+        }
+      ]
+    },
+    {
+      "category": "screw",
+      "test_samples": 160,
+      "test_normal": 41,
+      "test_anomalous": 119,
+      "image_auroc": 0.830088,
+      "pixel_auroc": 0.988092,
+      "image_precision": 1.0,
+      "image_recall": 0.260504,
+      "image_f1": 0.413333,
+      "pixel_precision": 0.123079,
+      "pixel_recall": 0.863776,
+      "pixel_f1": 0.215458,
+      "inference_time_ms": 67.337,
+      "inference_time_std_ms": 22.355,
+      "device": "cuda",
+      "batch_size_eval": 1,
+      "train_steps": 5000,
+      "batch_size": 1,
+      "use_amp": true,
+      "train_duration_s": 846.88,
+      "steps_per_sec": 5.9,
+      "peak_vram_mb": 1111.35,
+      "image_threshold": 0.2656873144209383,
+      "pixel_threshold": 0.049483761601150006,
+      "final_train_loss": 7.698148757457733,
+      "final_val_loss": 8.016391634941101,
+      "sample_predictions": [
+        {
+          "image_path": "000.png",
+          "true_label": 0,
+          "defect_type": "good",
+          "model_name": "efficientad",
+          "category": "screw",
+          "status": "Normal",
+          "anomaly_score": 0.04510720446705818,
+          "anomaly_map_size": [
+            1024,
+            1024
+          ],
+          "inference_time_ms": 343.5200000003533,
+          "image_threshold": 0.2656873144209383,
+          "pixel_threshold": 0.049483761601150006
+        },
+        {
+          "image_path": "000.png",
+          "true_label": 1,
+          "defect_type": "manipulated_front",
+          "model_name": "efficientad",
+          "category": "screw",
+          "status": "Normal",
+          "anomaly_score": 0.17840267717838287,
+          "anomaly_map_size": [
+            1024,
+            1024
+          ],
+          "inference_time_ms": 54.45979999967676,
+          "image_threshold": 0.2656873144209383,
+          "pixel_threshold": 0.049483761601150006
+        },
+        {
+          "image_path": "011.png",
+          "true_label": 1,
+          "defect_type": "scratch_neck",
+          "model_name": "efficientad",
+          "category": "screw",
+          "status": "Normal",
+          "anomaly_score": 0.18040452897548676,
+          "anomaly_map_size": [
+            1024,
+            1024
+          ],
+          "inference_time_ms": 47.57989999961865,
+          "image_threshold": 0.2656873144209383,
+          "pixel_threshold": 0.049483761601150006
+        }
+      ]
+    },
+    {
+      "category": "tile",
+      "test_samples": 117,
+      "test_normal": 33,
+      "test_anomalous": 84,
+      "image_auroc": 0.999278,
+      "pixel_auroc": 0.948229,
+      "image_precision": 1.0,
+      "image_recall": 0.97619,
+      "image_f1": 0.987952,
+      "pixel_precision": 0.582007,
+      "pixel_recall": 0.828098,
+      "pixel_f1": 0.683578,
+      "inference_time_ms": 47.042,
+      "inference_time_std_ms": 1.702,
+      "device": "cuda",
+      "batch_size_eval": 1,
+      "train_steps": 5000,
+      "batch_size": 1,
+      "use_amp": true,
+      "train_duration_s": 821.71,
+      "steps_per_sec": 6.08,
+      "peak_vram_mb": 1111.25,
+      "image_threshold": 0.19605285674333572,
+      "pixel_threshold": 0.028046217393129944,
+      "final_train_loss": 6.715212620735168,
+      "final_val_loss": 7.394973913828532,
+      "sample_predictions": [
+        {
+          "image_path": "000.png",
+          "true_label": 0,
+          "defect_type": "good",
+          "model_name": "efficientad",
+          "category": "tile",
+          "status": "Normal",
+          "anomaly_score": 0.05422459915280342,
+          "anomaly_map_size": [
+            840,
+            840
+          ],
+          "inference_time_ms": 325.63549999940733,
+          "image_threshold": 0.19605285674333572,
+          "pixel_threshold": 0.028046217393129944
+        },
+        {
+          "image_path": "000.png",
+          "true_label": 1,
+          "defect_type": "crack",
+          "model_name": "efficientad",
+          "category": "tile",
+          "status": "Anomaly",
+          "anomaly_score": 1.2592101097106934,
+          "anomaly_map_size": [
+            840,
+            840
+          ],
+          "inference_time_ms": 54.57820000083302,
+          "image_threshold": 0.19605285674333572,
+          "pixel_threshold": 0.028046217393129944
+        },
+        {
+          "image_path": "007.png",
+          "true_label": 1,
+          "defect_type": "gray_stroke",
+          "model_name": "efficientad",
+          "category": "tile",
+          "status": "Anomaly",
+          "anomaly_score": 0.6235111951828003,
+          "anomaly_map_size": [
+            840,
+            840
+          ],
+          "inference_time_ms": 52.25640000026033,
+          "image_threshold": 0.19605285674333572,
+          "pixel_threshold": 0.028046217393129944
+        }
+      ]
+    },
+    {
+      "category": "toothbrush",
+      "test_samples": 42,
+      "test_normal": 12,
+      "test_anomalous": 30,
+      "image_auroc": 0.997222,
+      "pixel_auroc": 0.973973,
+      "image_precision": 0.966667,
+      "image_recall": 0.966667,
+      "image_f1": 0.966667,
+      "pixel_precision": 0.255904,
+      "pixel_recall": 0.893778,
+      "pixel_f1": 0.397887,
+      "inference_time_ms": 47.008,
+      "inference_time_std_ms": 0.863,
+      "device": "cuda",
+      "batch_size_eval": 1,
+      "train_steps": 5000,
+      "batch_size": 1,
+      "use_amp": true,
+      "train_duration_s": 828.46,
+      "steps_per_sec": 6.04,
+      "peak_vram_mb": 1110.1,
+      "image_threshold": 0.23021032661199564,
+      "pixel_threshold": 0.035734196119010464,
+      "final_train_loss": 1.9812731113433837,
+      "final_val_loss": 2.5110186338424683,
+      "sample_predictions": [
+        {
+          "image_path": "000.png",
+          "true_label": 0,
+          "defect_type": "good",
+          "model_name": "efficientad",
+          "category": "toothbrush",
+          "status": "Normal",
+          "anomaly_score": 0.06627140939235687,
+          "anomaly_map_size": [
+            1024,
+            1024
+          ],
+          "inference_time_ms": 250.84640000022773,
+          "image_threshold": 0.23021032661199564,
+          "pixel_threshold": 0.035734196119010464
+        },
+        {
+          "image_path": "000.png",
+          "true_label": 1,
+          "defect_type": "defective",
+          "model_name": "efficientad",
+          "category": "toothbrush",
+          "status": "Anomaly",
+          "anomaly_score": 0.5646010041236877,
+          "anomaly_map_size": [
+            1024,
+            1024
+          ],
+          "inference_time_ms": 54.61059999834106,
+          "image_threshold": 0.23021032661199564,
+          "pixel_threshold": 0.035734196119010464
+        },
+        {
+          "image_path": "015.png",
+          "true_label": 1,
+          "defect_type": "defective",
+          "model_name": "efficientad",
+          "category": "toothbrush",
+          "status": "Anomaly",
+          "anomaly_score": 0.5936169624328613,
+          "anomaly_map_size": [
+            1024,
+            1024
+          ],
+          "inference_time_ms": 54.492699999173055,
+          "image_threshold": 0.23021032661199564,
+          "pixel_threshold": 0.035734196119010464
+        }
+      ]
+    },
+    {
+      "category": "transistor",
+      "test_samples": 100,
+      "test_normal": 60,
+      "test_anomalous": 40,
+      "image_auroc": 0.961667,
+      "pixel_auroc": 0.901653,
+      "image_precision": 0.941176,
+      "image_recall": 0.8,
+      "image_f1": 0.864865,
+      "pixel_precision": 0.654307,
+      "pixel_recall": 0.671375,
+      "pixel_f1": 0.662731,
+      "inference_time_ms": 46.919,
+      "inference_time_std_ms": 0.722,
+      "device": "cuda",
+      "batch_size_eval": 1,
+      "train_steps": 5000,
+      "batch_size": 1,
+      "use_amp": true,
+      "train_duration_s": 863.07,
+      "steps_per_sec": 5.79,
+      "peak_vram_mb": 1113.16,
+      "image_threshold": 0.25725047886371605,
+      "pixel_threshold": 0.039897333793342094,
+      "final_train_loss": 1.7685731905698776,
+      "final_val_loss": 2.1087202429771423,
+      "sample_predictions": [
+        {
+          "image_path": "000.png",
+          "true_label": 0,
+          "defect_type": "good",
+          "model_name": "efficientad",
+          "category": "transistor",
+          "status": "Normal",
+          "anomaly_score": 0.034117598086595535,
+          "anomaly_map_size": [
+            1024,
+            1024
+          ],
+          "inference_time_ms": 389.52770000105374,
+          "image_threshold": 0.25725047886371605,
+          "pixel_threshold": 0.039897333793342094
+        },
+        {
+          "image_path": "000.png",
+          "true_label": 1,
+          "defect_type": "bent_lead",
+          "model_name": "efficientad",
+          "category": "transistor",
+          "status": "Anomaly",
+          "anomaly_score": 0.39905619621276855,
+          "anomaly_map_size": [
+            1024,
+            1024
+          ],
+          "inference_time_ms": 55.06550000063726,
+          "image_threshold": 0.25725047886371605,
+          "pixel_threshold": 0.039897333793342094
+        },
+        {
+          "image_path": "000.png",
+          "true_label": 1,
+          "defect_type": "damaged_case",
+          "model_name": "efficientad",
+          "category": "transistor",
+          "status": "Anomaly",
+          "anomaly_score": 0.4403746426105499,
+          "anomaly_map_size": [
+            1024,
+            1024
+          ],
+          "inference_time_ms": 55.342200001177844,
+          "image_threshold": 0.25725047886371605,
+          "pixel_threshold": 0.039897333793342094
+        }
+      ]
+    },
+    {
+      "category": "wood",
+      "test_samples": 79,
+      "test_normal": 19,
+      "test_anomalous": 60,
+      "image_auroc": 0.982456,
+      "pixel_auroc": 0.914833,
+      "image_precision": 1.0,
+      "image_recall": 0.9,
+      "image_f1": 0.947368,
+      "pixel_precision": 0.249567,
+      "pixel_recall": 0.77644,
+      "pixel_f1": 0.377724,
+      "inference_time_ms": 46.356,
+      "inference_time_std_ms": 0.516,
+      "device": "cuda",
+      "batch_size_eval": 1,
+      "train_steps": 5000,
+      "batch_size": 1,
+      "use_amp": true,
+      "train_duration_s": 861.54,
+      "steps_per_sec": 5.8,
+      "peak_vram_mb": 1111.72,
+      "image_threshold": 0.26027637124061576,
+      "pixel_threshold": 0.03338317200541496,
+      "final_train_loss": 2.054282916903496,
+      "final_val_loss": 1.8350306749343872,
+      "sample_predictions": [
+        {
+          "image_path": "000.png",
+          "true_label": 0,
+          "defect_type": "good",
+          "model_name": "efficientad",
+          "category": "wood",
+          "status": "Normal",
+          "anomaly_score": 0.003817734308540821,
+          "anomaly_map_size": [
+            1024,
+            1024
+          ],
+          "inference_time_ms": 360.2275999983249,
+          "image_threshold": 0.26027637124061576,
+          "pixel_threshold": 0.03338317200541496
+        },
+        {
+          "image_path": "000.png",
+          "true_label": 1,
+          "defect_type": "color",
+          "model_name": "efficientad",
+          "category": "wood",
+          "status": "Anomaly",
+          "anomaly_score": 0.35528305172920227,
+          "anomaly_map_size": [
+            1024,
+            1024
+          ],
+          "inference_time_ms": 54.7818000013649,
+          "image_threshold": 0.26027637124061576,
+          "pixel_threshold": 0.03338317200541496
+        },
+        {
+          "image_path": "001.png",
+          "true_label": 1,
+          "defect_type": "liquid",
+          "model_name": "efficientad",
+          "category": "wood",
+          "status": "Anomaly",
+          "anomaly_score": 0.4321132302284241,
+          "anomaly_map_size": [
+            1024,
+            1024
+          ],
+          "inference_time_ms": 54.92030000095838,
+          "image_threshold": 0.26027637124061576,
+          "pixel_threshold": 0.03338317200541496
+        }
+      ]
+    },
+    {
+      "category": "zipper",
+      "test_samples": 151,
+      "test_normal": 32,
+      "test_anomalous": 119,
+      "image_auroc": 0.959821,
+      "pixel_auroc": 0.980131,
+      "image_precision": 0.944,
+      "image_recall": 0.991597,
+      "image_f1": 0.967213,
+      "pixel_precision": 0.334523,
+      "pixel_recall": 0.918724,
+      "pixel_f1": 0.490461,
+      "inference_time_ms": 47.791,
+      "inference_time_std_ms": 2.164,
+      "device": "cuda",
+      "batch_size_eval": 1,
+      "train_steps": 5000,
+      "batch_size": 1,
+      "use_amp": true,
+      "train_duration_s": 855.21,
+      "steps_per_sec": 5.85,
+      "peak_vram_mb": 1111.19,
+      "image_threshold": 0.22011338025331495,
+      "pixel_threshold": 0.03625068970024592,
+      "final_train_loss": 3.8194027340412138,
+      "final_val_loss": 3.5661470890045166,
+      "sample_predictions": [
+        {
+          "image_path": "000.png",
+          "true_label": 0,
+          "defect_type": "good",
+          "model_name": "efficientad",
+          "category": "zipper",
+          "status": "Normal",
+          "anomaly_score": 0.08704356104135513,
+          "anomaly_map_size": [
+            1024,
+            1024
+          ],
+          "inference_time_ms": 242.1859999994922,
+          "image_threshold": 0.22011338025331495,
+          "pixel_threshold": 0.03625068970024592
+        },
+        {
+          "image_path": "000.png",
+          "true_label": 1,
+          "defect_type": "broken_teeth",
+          "model_name": "efficientad",
+          "category": "zipper",
+          "status": "Anomaly",
+          "anomaly_score": 0.48421797156333923,
+          "anomaly_map_size": [
+            1024,
+            1024
+          ],
+          "inference_time_ms": 54.497100001754006,
+          "image_threshold": 0.22011338025331495,
+          "pixel_threshold": 0.03625068970024592
+        },
+        {
+          "image_path": "007.png",
+          "true_label": 1,
+          "defect_type": "fabric_interior",
+          "model_name": "efficientad",
+          "category": "zipper",
+          "status": "Anomaly",
+          "anomaly_score": 0.25339338183403015,
+          "anomaly_map_size": [
+            1024,
+            1024
+          ],
+          "inference_time_ms": 46.53150000012829,
+          "image_threshold": 0.22011338025331495,
+          "pixel_threshold": 0.03625068970024592
+        }
+      ]
+    }
+  ]
+}
