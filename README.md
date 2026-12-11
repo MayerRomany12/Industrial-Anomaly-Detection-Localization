@@ -48,7 +48,7 @@ Industrial-Anomaly-Detection-Localization/
 │   ├── 02_autoencoder_training.ipynb       # Autoencoder: training, histories, metrics & overlays
 │   ├── 03_padim_training.ipynb             # PaDiM: fitting, reload check, metrics & overlays
 │   ├── 04_patchcore_training.ipynb         # PatchCore: memory bank, ablations, metrics & overlays
-│   └── 04b_efficientad_training.ipynb      # EfficientAD-M (Optional): training, metrics & overlays
+│   └── 05_efficientad_training.ipynb       # EfficientAD-M (Optional): training, metrics & overlays
 ├── results/
 │   ├── autoencoder/                        # ConvAutoencoder metrics, histories & sample overlays
 │   ├── efficientad/                        # EfficientAD-M metrics, histories & sample overlays
@@ -231,8 +231,8 @@ Each member works on their own feature branch and owns **both** a reusable Pytho
 | **Galal** (Done — Autoencoder) | `feature/autoencoder` | `src/models/autoencoder/` | `notebooks/02_autoencoder_training.ipynb` |
 | **Sedeq** (Done — PaDiM) | `feature/padim` | `src/models/padim/` | `notebooks/03_padim_training.ipynb` |
 | **Menna** (Done — PatchCore) | `feature/patchcore` | `src/models/patchcore/` | `notebooks/04_patchcore_training.ipynb` |
-| **Mayer** (Done — EfficientAD-M, Optional) | `feature/efficientad` | `src/models/efficientad/` | `notebooks/04b_efficientad_training.ipynb` |
-| **Areej** (Evaluation) | `feature/evaluation` | `src/evaluation/` | `notebooks/05_evaluation_and_comparison.ipynb` |
+| **Mayer** (Done — EfficientAD-M, Optional) | `feature/efficientad` | `src/models/efficientad/` | `notebooks/05_efficientad_training.ipynb` |
+| **Areej** (Evaluation) | `feature/evaluation` | `src/evaluation/` | `notebooks/06_evaluation_and_comparison.ipynb` |
 
 > **Why keep model classes in `src/models/<model>/` in addition to your Notebook?**
 > Notebooks are great for training, visual inspection, and project submission, but **Evaluation (Areej)** and the **FastAPI Backend (Mayer)** cannot `import` directly from `.ipynb` files. Put your model architecture, checkpoint reloader, and standardized `predict() -> PredictionResult` inside `src/models/<model>/`, then call it from your training notebook!
