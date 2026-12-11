@@ -428,14 +428,22 @@ def test_cpu_and_optional_cuda_device_compatibility() -> None:
     assert out_cpu.embeddings.shape == (2, 784, 1024)
 
     if torch.cuda.is_available():
-        extractor_cuda = extractor.to("cuda")
-        x_cuda = x_cpu.to("cuda")
-        out_cuda = extractor_cuda(x_cuda)
-        assert out_cuda.embeddings.device.type == "cuda"
-        assert out_cuda.embeddings.shape == (2, 784, 1024)
-        assert torch.allclose(
-            out_cpu.embeddings, out_cuda.embeddings.cpu(), atol=1e-4, rtol=1e-4
-        )
+        prev_cudnn_tf32 = torch.backends.cudnn.allow_tf32
+        prev_matmul_tf32 = torch.backends.cuda.matmul.allow_tf32
+        torch.backends.cudnn.allow_tf32 = False
+        torch.backends.cuda.matmul.allow_tf32 = False
+        try:
+            extractor_cuda = extractor.to("cuda")
+            x_cuda = x_cpu.to("cuda")
+            out_cuda = extractor_cuda(x_cuda)
+            assert out_cuda.embeddings.device.type == "cuda"
+            assert out_cuda.embeddings.shape == (2, 784, 1024)
+            assert torch.allclose(
+                out_cpu.embeddings, out_cuda.embeddings.cpu(), atol=1e-4, rtol=1e-4
+            )
+        finally:
+            torch.backends.cudnn.allow_tf32 = prev_cudnn_tf32
+            torch.backends.cuda.matmul.allow_tf32 = prev_matmul_tf32
 
 
 # ==============================================================================
@@ -1285,24 +1293,32 @@ def test_detector_optional_cuda_cross_device_save_load(tmp_path: Path) -> None:
         coreset_config=CoresetConfig(coreset_ratio=0.25, seed=42, selection_device="cuda"),
         nn_config=NearestNeighborConfig(device="cuda", keep_memory_on_cpu=True),
     )
-    detector_cuda, _ = train_patchcore_category(
-        category="bottle",
-        cfg=cfg,
-        dataset_root=mini_root,
-        artifact_dir=artifact_dir,
-        device="cuda",
-        verbose=False,
-    )
+    prev_cudnn_tf32 = torch.backends.cudnn.allow_tf32
+    prev_matmul_tf32 = torch.backends.cuda.matmul.allow_tf32
+    torch.backends.cudnn.allow_tf32 = False
+    torch.backends.cuda.matmul.allow_tf32 = False
+    try:
+        detector_cuda, _ = train_patchcore_category(
+            category="bottle",
+            cfg=cfg,
+            dataset_root=mini_root,
+            artifact_dir=artifact_dir,
+            device="cuda",
+            verbose=False,
+        )
 
-    reloaded_cpu = PatchCoreDetector.load(artifact_dir, device="cpu", map_location="cpu")
-    reloaded_cuda = PatchCoreDetector.load(artifact_dir, device="cuda", map_location="cpu")
+        reloaded_cpu = PatchCoreDetector.load(artifact_dir, device="cpu", map_location="cpu")
+        reloaded_cuda = PatchCoreDetector.load(artifact_dir, device="cuda", map_location="cpu")
 
-    anom_path = mini_root / "bottle" / "test" / "broken_large" / "000.png"
-    p_orig = detector_cuda.predict(anom_path)
-    p_cpu = reloaded_cpu.predict(anom_path)
-    p_cuda = reloaded_cuda.predict(anom_path)
+        anom_path = mini_root / "bottle" / "test" / "broken_large" / "000.png"
+        p_orig = detector_cuda.predict(anom_path)
+        p_cpu = reloaded_cpu.predict(anom_path)
+        p_cuda = reloaded_cuda.predict(anom_path)
 
-    assert p_cuda.anomaly_score == pytest.approx(p_orig.anomaly_score, rel=1e-4, abs=1e-5)
-    assert p_cpu.anomaly_score == pytest.approx(p_orig.anomaly_score, rel=1e-4, abs=1e-5)
-    assert np.allclose(p_cuda.anomaly_map, p_cpu.anomaly_map, rtol=1e-4, atol=1e-5)
+        assert p_cuda.anomaly_score == pytest.approx(p_orig.anomaly_score, rel=1e-4, abs=1e-5)
+        assert p_cpu.anomaly_score == pytest.approx(p_orig.anomaly_score, rel=1e-4, abs=1e-5)
+        assert np.allclose(p_cuda.anomaly_map, p_cpu.anomaly_map, rtol=1e-4, atol=1e-5)
+    finally:
+        torch.backends.cudnn.allow_tf32 = prev_cudnn_tf32
+        torch.backends.cuda.matmul.allow_tf32 = prev_matmul_tf32
 

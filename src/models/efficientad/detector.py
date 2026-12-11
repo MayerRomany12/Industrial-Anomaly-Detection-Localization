@@ -77,11 +77,17 @@ class EfficientADDetector(BaseAnomalyDetector):
 
         if isinstance(image, np.ndarray):
             arr = image
+            if arr.ndim == 3 and arr.shape[2] == 1:
+                arr = arr[:, :, 0]
             if arr.ndim == 2:
-                pil_rgb = Image.fromarray(arr).convert("RGB")
-            elif arr.ndim == 3 and arr.shape[2] in (1, 3, 4):
                 if arr.dtype != np.uint8:
-                    arr = np.clip(arr * (255.0 if arr.max() <= 1.0 else 1.0), 0, 255).astype(np.uint8)
+                    scale = 255.0 if arr.size > 0 and arr.max() <= 1.0 else 1.0
+                    arr = np.clip(arr * scale, 0, 255).astype(np.uint8)
+                pil_rgb = Image.fromarray(arr).convert("RGB")
+            elif arr.ndim == 3 and arr.shape[2] in (3, 4):
+                if arr.dtype != np.uint8:
+                    scale = 255.0 if arr.size > 0 and arr.max() <= 1.0 else 1.0
+                    arr = np.clip(arr * scale, 0, 255).astype(np.uint8)
                 pil_rgb = Image.fromarray(arr).convert("RGB")
             else:
                 raise ValueError(f"Unsupported numpy image shape: {arr.shape}")

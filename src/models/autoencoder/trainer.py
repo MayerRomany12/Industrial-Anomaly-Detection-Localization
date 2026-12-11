@@ -558,10 +558,7 @@ def evaluate_autoencoder_category(
 
     pix_prec = pix_rec = pix_f1 = None
     if detector.config.thresholds.pixel_threshold is not None:
-        if detector.config.thresholds.comparison_op == ">":
-            p_pix = (s_pix > detector.config.thresholds.pixel_threshold).astype(np.uint8)
-        else:
-            p_pix = (s_pix >= detector.config.thresholds.pixel_threshold).astype(np.uint8)
+        p_pix = detector.config.thresholds.binarize_anomaly_map(s_pix)
         pp, pr, pf, _ = precision_recall_fscore_support(
             y_pix, p_pix, average="binary", zero_division=0
         )

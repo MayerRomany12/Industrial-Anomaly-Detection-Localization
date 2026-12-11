@@ -21,7 +21,7 @@ PyTorch **Convolutional Autoencoder (`ConvAutoencoder`)** for unsupervised visua
 | :--- | :--- | :--- |
 | **Image Size** | `256 × 256` | Uniform resolution across all 15 MVTec AD categories |
 | **Batch Size** | `16` | Fits comfortably within 4 GB VRAM (RTX 3050) and Colab T4 |
-| **Optimizer** | `AdamW(lr=1e-3, weight_decay=1e-4)` + `grad_clip_norm=1.0` | Regularizes small normal-only training sets (`60–391` images) and guarantees FP32 numerical stability across all 15 categories |
+| **Optimizer** | `AdamW(lr=1e-3, weight_decay=1e-4)` + `grad_clip_norm=1.0` | Regularizes small normal-only training sets (`60–391` images); trained in FP32 across 14 categories (`bottle` used `use_amp=True` from the initial pilot run, recorded in `metrics_summary.json`) |
 | **LR Schedule** | `CosineAnnealingLR(T_max=150, eta_min=1e-5)` | Smooth convergence |
 | **Epochs & Early Stopping** | `150` max epochs (`patience=30`) | Monitors normal `val_loss` every epoch and restores the **best validation checkpoint** |
 | **Loss Function** | `0.5 * L1 + 0.5 * (1 - SSIM)` | Pure-PyTorch reflection-padded `11×11` Gaussian SSIM (`sigma=1.5`) + L1 loss preserves sharp edges and structure (diagnostic MSE also logged) |
@@ -35,10 +35,10 @@ PyTorch **Convolutional Autoencoder (`ConvAutoencoder`)** for unsupervised visua
 
 ```bash
 # Train, reload-verify, and evaluate a single category (pilot run):
-python scripts/train_autoencoder.py --categories bottle --dataset-root "../Data"
+python scripts/train_autoencoder.py --categories bottle
 
 # Train, reload-verify, and evaluate all 15 MVTec AD categories independently:
-python scripts/train_autoencoder.py --categories all --dataset-root "../Data" --skip-existing
+python scripts/train_autoencoder.py --categories all --skip-existing
 ```
 
 Checkpoints are saved outside Git under `artifacts/autoencoder/<category>/` (`checkpoint.pt` + `config.json`). Lightweight metrics, training histories, and 5-panel visual examples (Input / Reconstruction / Ground Truth / Anomaly Map / Heatmap Overlay) are exported to `results/autoencoder/`.
@@ -51,7 +51,7 @@ Checkpoints are saved outside Git under `artifacts/autoencoder/<category>/` (`ch
 from src.models.autoencoder import AutoencoderDetector
 
 detector = AutoencoderDetector.load("artifacts/autoencoder/bottle")
-result = detector.predict("../Data/bottle/test/broken_large/000.png")
+result = detector.predict("mvtec_anomaly_detection/bottle/test/broken_large/000.png")
 
 print(result.model_name)        # "autoencoder"
 print(result.category)          # "bottle"

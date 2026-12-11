@@ -44,16 +44,22 @@ Industrial-Anomaly-Detection-Localization/
 │   ├── dataset_summary.md              # Verified statistics across all 15 MVTec AD categories
 │   └── dataset_stats.json              # Machine-readable dataset statistics
 ├── notebooks/
-│   ├── 01_dataset_and_data_pipeline.ipynb  # Deliverable notebook: verification, EDA, visuals & batch tests
-│   ├── 03_padim_training.ipynb             # Deliverable notebook: PaDiM fitting, reload check, metrics & visuals
-│   └── 04b_efficientad_training.ipynb      # Deliverable notebook: EfficientAD-M training, metrics & visuals
+│   ├── 01_dataset_and_data_pipeline.ipynb  # Phase 1: verification, EDA, visuals & batch tests
+│   ├── 02_autoencoder_training.ipynb       # Autoencoder: training, histories, metrics & overlays
+│   ├── 03_padim_training.ipynb             # PaDiM: fitting, reload check, metrics & overlays
+│   ├── 04_patchcore_training.ipynb         # PatchCore: memory bank, ablations, metrics & overlays
+│   └── 04b_efficientad_training.ipynb      # EfficientAD-M (Optional): training, metrics & overlays
 ├── results/
-│   ├── efficientad/                        # EfficientAD-M metrics, histories, and sample overlays
-│   └── padim/                              # PaDiM metrics, reload parity check, and sample overlays
+│   ├── autoencoder/                        # ConvAutoencoder metrics, histories & sample overlays
+│   ├── efficientad/                        # EfficientAD-M metrics, histories & sample overlays
+│   ├── padim/                              # PaDiM metrics, reload parity check & sample overlays
+│   └── patchcore/                          # PatchCore metrics, post-hoc ablations & sample overlays
 ├── scripts/
-│   ├── verify_dataset.py                   # Read-only integrity gate (verify+load, bidirectional masks, exit code 1 on errors)
-│   ├── train_efficientad.py                # CLI to train, calibrate, and evaluate EfficientAD-M
-│   └── train_padim.py                      # CLI to fit, calibrate, reload-verify, and evaluate PaDiM
+│   ├── verify_dataset.py                   # Read-only integrity gate (verify+load, bidirectional masks)
+│   ├── train_autoencoder.py                # CLI to train, calibrate, reload-verify & evaluate Autoencoder
+│   ├── train_padim.py                      # CLI to fit, calibrate, reload-verify & evaluate PaDiM
+│   ├── train_patchcore.py                  # CLI to build, calibrate, reload-verify & evaluate PatchCore
+│   └── train_efficientad.py                # CLI to train, calibrate, reload-verify & evaluate EfficientAD-M
 ├── src/
 │   ├── data/
 │   │   ├── constants.py                    # 15 categories, ImageNet stats, supported extensions, MVTEC_ROOT helper
@@ -62,13 +68,18 @@ Industrial-Anomaly-Detection-Localization/
 │   │   └── dataloaders.py                  # create_dataloaders & resolution-safe mvtec_collate_fn
 │   └── models/
 │       ├── base.py                         # PredictionResult, PreprocessingConfig, ThresholdConfig, ModelConfig
-│       ├── efficientad/                    # EfficientAD-M package, trainer, detector, and README
-│       └── padim/                          # PaDiM package, feature extractor, trainer, detector, and README
+│       ├── autoencoder/                    # ConvAutoencoder package, trainer, detector & README
+│       ├── padim/                          # PaDiM package, feature extractor, trainer, detector & README
+│       ├── patchcore/                      # PatchCore package, coreset, memory bank, detector & README
+│       └── efficientad/                    # EfficientAD-M package, trainer, detector & README
 └── tests/
     ├── test_data_pipeline_unit.py          # CI-safe synthetic-data unit tests (no MVTec download needed)
     ├── test_data_pipeline_mvtec.py         # Real local MVTec AD integration tests (skips cleanly if absent)
-    ├── test_efficientad.py                 # EfficientAD-M architecture & reload parity unit tests
-    └── test_padim.py                       # PaDiM feature extraction, Gaussian/Mahalanobis & reload unit tests
+    ├── test_autoencoder.py                 # Autoencoder architecture, SSIM & reload parity tests
+    ├── test_padim.py                       # PaDiM feature extraction, Gaussian/Mahalanobis & reload tests
+    ├── test_patchcore.py                   # PatchCore feature, coreset, NN & reload unit tests
+    ├── test_patchcore_mvtec.py             # Real local MVTec AD PatchCore integration tests
+    └── test_efficientad.py                 # EfficientAD-M architecture & reload parity unit tests
 ```
 
 ---
@@ -160,24 +171,27 @@ For complete documentation, see:
 - [`docs/data_pipeline.md`](docs/data_pipeline.md)
 - [`docs/model_interface.md`](docs/model_interface.md)
 - [`docs/dataset_summary.md`](docs/dataset_summary.md)
-- [`src/models/padim/README.md`](src/models/padim/README.md) (PaDiM settings, layers, dimensionality, and 15-category results)
+- [`src/models/autoencoder/README.md`](src/models/autoencoder/README.md) (ConvAutoencoder architecture, settings & 15-category results)
+- [`src/models/padim/README.md`](src/models/padim/README.md) (PaDiM settings, layers, dimensionality & 15-category results)
+- [`src/models/patchcore/README.md`](src/models/patchcore/README.md) (PatchCore memory bank, coreset, post-hoc ablations & 15-category results)
+- [`src/models/efficientad/README.md`](src/models/efficientad/README.md) (EfficientAD-M architecture, official weights & 15-category results)
 
-### Quickstart: PaDiM Fitting & Reloaded Inference
+### Quickstart: Reloading Any Model for Inference
 
-```bash
-# Fit, calibrate (val-only), reload-verify, and evaluate all 15 categories:
-python scripts/train_padim.py --categories all
-```
+All 4 models expose the same `BaseAnomalyDetector` contract (`load(artifact_dir) -> predict(image) -> PredictionResult`):
 
 ```python
+from src.models.autoencoder import AutoencoderDetector
 from src.models.padim import PaDiMDetector
+from src.models.patchcore import PatchCoreDetector
+from src.models.efficientad import EfficientADDetector
 
-detector = PaDiMDetector.load("artifacts/padim/bottle")
+detector = PatchCoreDetector.load("artifacts/patchcore/bottle")
 result = detector.predict("mvtec_anomaly_detection/bottle/test/broken_large/000.png")
-print(result.status, result.anomaly_score, result.anomaly_map_size, result.inference_time_ms)
+print(result.model_name, result.status, result.anomaly_score, result.anomaly_map_size, result.inference_time_ms)
 ```
 
-Large per-category PaDiM artifacts (`artifacts/padim/<category>/stats.pt`, ~165.5 MB each) are excluded from Git via `.gitignore` and should be shared alongside `config.json` via the team's shared Google Drive.
+Large per-category model artifacts (`artifacts/<model>/<category>/`) are strictly excluded from Git via `.gitignore` and shared alongside `config.json` via the team's shared Google Drive.
 
 ---
 
@@ -214,9 +228,10 @@ Each member works on their own feature branch and owns **both** a reusable Pytho
 | Owner | Feature Branch | Reusable Code (Imported by Eval & FastAPI) | Training / Deliverable Notebook |
 | :--- | :--- | :--- | :--- |
 | **Mayer** (Done) | `main` | `src/data/` + `src/models/base.py` | `notebooks/01_dataset_and_data_pipeline.ipynb` |
-| **Galal** (Autoencoder) | `feature/autoencoder` | `src/models/autoencoder/` | `notebooks/02_autoencoder_training.ipynb` |
-| **Sedeq** (PaDiM) | `feature/padim` | `src/models/padim/` | `notebooks/03_padim_training.ipynb` |
-| **Menna** (PatchCore) | `feature/patchcore` | `src/models/patchcore/` | `notebooks/04_patchcore_training.ipynb` |
+| **Galal** (Done — Autoencoder) | `feature/autoencoder` | `src/models/autoencoder/` | `notebooks/02_autoencoder_training.ipynb` |
+| **Sedeq** (Done — PaDiM) | `feature/padim` | `src/models/padim/` | `notebooks/03_padim_training.ipynb` |
+| **Menna** (Done — PatchCore) | `feature/patchcore` | `src/models/patchcore/` | `notebooks/04_patchcore_training.ipynb` |
+| **Mayer** (Done — EfficientAD-M, Optional) | `feature/efficientad` | `src/models/efficientad/` | `notebooks/04b_efficientad_training.ipynb` |
 | **Areej** (Evaluation) | `feature/evaluation` | `src/evaluation/` | `notebooks/05_evaluation_and_comparison.ipynb` |
 
 > **Why keep model classes in `src/models/<model>/` in addition to your Notebook?**

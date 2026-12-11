@@ -2,7 +2,7 @@
 
 Modular PyTorch implementation of **PatchCore** (Roth et al., CVPR 2022: *Towards Total Recall in Industrial Anomaly Detection*) aligned with `amazon-science/patchcore-inspection` and integrated with the shared MVTec AD data pipeline (`src/data/`) and model contract (`src/models/base.py`).
 
-All real-data experiments, normal-only threshold calibrations, official test evaluations, and controlled ablations were executed on the actual **MVTec AD** dataset (`E:\AI_FINALphase\mvtec_anomaly_detection`, `5,354` total images across 15 categories) on an NVIDIA **Quadro T2000 with Max-Q Design (4 GB VRAM)**.
+All real-data experiments, normal-only threshold calibrations, official test evaluations, and post-hoc controlled ablations were executed on the **MVTec AD** dataset (`./mvtec_anomaly_detection`, `5,354` total images across 15 categories) on an NVIDIA **Quadro T2000 with Max-Q Design (4 GB VRAM)**.
 
 ---
 
@@ -44,13 +44,13 @@ artifacts/patchcore/<category>/
 
 ```bash
 # 1. Verify MVTec AD structure across all 15 categories
-python scripts/verify_dataset.py --dataset-root E:\AI_FINALphase\mvtec_anomaly_detection --no-write-docs
+python scripts/verify_dataset.py --dataset-root mvtec_anomaly_detection --no-write-docs
 
-# 2. Phase 6A: Normal-only training, validation calibration & reload verification (zero test access)
-python scripts/train_patchcore.py --stage train --categories all --dataset-root E:\AI_FINALphase\mvtec_anomaly_detection
+# 2. Normal-only training, validation calibration & reload verification (zero test access)
+python scripts/train_patchcore.py --stage train --categories all --dataset-root mvtec_anomaly_detection
 
-# 3. Phase 6B: Reload artifacts, evaluate on official test splits, save overlays & run real ablations
-python scripts/train_patchcore.py --stage evaluate --categories all --run-ablations --dataset-root E:\AI_FINALphase\mvtec_anomaly_detection
+# 3. Reload artifacts, evaluate on official test splits, save overlays & run post-hoc ablations
+python scripts/train_patchcore.py --stage evaluate --categories all --run-ablations --dataset-root mvtec_anomaly_detection
 ```
 
 ### Python Reusable Inference Example (`PredictionResult`)
@@ -59,7 +59,7 @@ python scripts/train_patchcore.py --stage evaluate --categories all --run-ablati
 from src.models.patchcore import PatchCoreDetector
 
 reloaded = PatchCoreDetector.load("artifacts/patchcore/bottle", map_location="cpu")
-result = reloaded.predict(r"E:\AI_FINALphase\mvtec_anomaly_detection\bottle\test\broken_large\000.png")
+result = reloaded.predict("mvtec_anomaly_detection/bottle/test/broken_large/000.png")
 
 print(result.status)             # "Normal" or "Anomaly"
 print(result.anomaly_score)      # float image-level PatchCore anomaly score
@@ -70,11 +70,11 @@ print(result.inference_time_ms)  # GPU-synchronized single-image inference laten
 ### Automated Test Suites
 
 ```bash
-# Unit & synthetic contract tests (31 tests)
+# Unit & synthetic contract tests
 pytest -v tests/test_patchcore.py tests/test_data_pipeline_unit.py
 
-# Real-MVTec integration & end-to-end tests (13 tests)
-set MVTEC_ROOT=E:\AI_FINALphase\mvtec_anomaly_detection
+# Real-MVTec integration & end-to-end tests
+# (Set MVTEC_ROOT if dataset is outside ./mvtec_anomaly_detection)
 pytest -v tests/test_patchcore_mvtec.py tests/test_data_pipeline_mvtec.py
 ```
 
@@ -114,13 +114,13 @@ Evaluated strictly on `loaders["test"]` (`batch_size=1`, warmed up, GPU-synchron
 | **MACRO AVG** | `467` / `1,258` | **0.9884** | **0.9762** | **0.9607** | **0.9549 / 0.9693** | **0.3370** | **0.2256 / 0.9543** | **146.43** | **59.27** | **41.38** |
 
 - **Peak Inference VRAM:** Bounded cleanly at **`360.5–361.2 MB`** across all 15 categories (`batch_size=1`, CPU-backed memory bank).
-- Full per-category and per-defect breakdowns live in [results/patchcore/metrics_summary.json](file:///C:/Users/EL-YaMaMa/Industrial-Anomaly-Detection-Localization/results/patchcore/metrics_summary.json), [metrics_summary.csv](file:///C:/Users/EL-YaMaMa/Industrial-Anomaly-Detection-Localization/results/patchcore/metrics_summary.csv), visual overlays in `results/patchcore/samples/<category>_samples.png`, and the executed walkthrough in [notebooks/04_patchcore_training.ipynb](file:///C:/Users/EL-YaMaMa/Industrial-Anomaly-Detection-Localization/notebooks/04_patchcore_training.ipynb).
+- Full per-category and per-defect breakdowns live in [`results/patchcore/metrics_summary.json`](../../../results/patchcore/metrics_summary.json), [`metrics_summary.csv`](../../../results/patchcore/metrics_summary.csv), visual overlays in `results/patchcore/samples/<category>_samples.png`, and the executed walkthrough in [`notebooks/04_patchcore_training.ipynb`](../../../notebooks/04_patchcore_training.ipynb).
 
 ---
 
-## 6. Controlled Real-MVTec Ablation Findings
+## 6. Post-Hoc Controlled Real-MVTec Ablation Findings
 
-Executed strictly in-memory across 5 diverse real categories (`bottle`, `carpet`, `metal_nut`, `toothbrush`, `screw`) reported in [results/patchcore/ablation_summary.json](file:///C:/Users/EL-YaMaMa/Industrial-Anomaly-Detection-Localization/results/patchcore/ablation_summary.json):
+> **Protocol Transparency Note:** These ablations were run strictly **post-hoc** for sensitivity diagnostics across 5 diverse real categories (`bottle`, `carpet`, `metal_nut`, `toothbrush`, `screw`) and were **never** used to select or tune the deployed `10%` baseline hyperparameters (indeed, `coreset_ratio=0.25` and `0.05` scored slightly higher on this 5-category test subset). Full results are saved in [`results/patchcore/ablation_summary.json`](../../../results/patchcore/ablation_summary.json):
 
 | Experiment | Coreset | Aggregation | Scoring | Image AUROC | Pixel AUROC | Image F1 | Bank (MB) | Sel Time (s) | Latency (ms) |
 | :--- | :---: | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -141,5 +141,5 @@ Executed strictly in-memory across 5 diverse real categories (`bottle`, `carpet`
 ## 7. Known Limitations
 
 1. **Low Pixel Precision / F1 on Small Defect Fractions:** Because `pixel_threshold` is calibrated strictly on normal validation pixels (`pixel_target_fpr=0.01`) without access to anomaly masks, `Macro Pixel Recall` is high (`0.9543`) while false-positive background pixels lower `Macro Pixel Precision` (`0.2256`) and `Macro Pixel F1` (`0.3370`) on categories with tiny defect areas (`leather`, `carpet`, `screw`). Continuous localization remains very strong (`0.9762 Macro Pixel AUROC`).
-2. **Center-Crop Boundary Assumption:** Shared `Resize((256, 256)) -> CenterCrop((224, 224))` matches standard PatchCore MVTec preprocessing (~`12.5%` outer border removed per side), assuming inspected defects do not lie exclusively on the outer border.
-3. **Host RAM During Full-Resolution Pixel AUROC:** Computing `pixel_auroc` across full `1024×1024` masks (`screw` = `167.8M` pixels) temporarily allocates flat target/score vectors; `evaluate_patchcore_category` explicitly releases and garbage-collects buffers between categories.
+2. **Center-Crop Boundary & Native-Size Alignment Note:** Shared `Resize((256, 256)) -> CenterCrop((224, 224))` removes a 16-px (`6.25%` per side) outer border. Because the cropped `(224, 224)` anomaly map is bilinearly resized directly to uncropped `original_size` for full-resolution evaluation against `original_mask`, outer-border defects are cropped and the inner grid is stretched by `256/224 = 1.143×` relative to the uncropped mask.
+3. **Host RAM & PCIe Latency Trade-off:** Computing `pixel_auroc` across full `1024×1024` masks temporarily allocates flat target/score vectors (`evaluate_patchcore_category` releases buffers between categories). During inference, `keep_memory_on_cpu=True` caps GPU VRAM at `360.6 MB` at the cost of streaming the 50–96 MB memory bank over PCIe (`146.43 ms` mean latency); setting `keep_memory_on_cpu=False` for backend serving keeps total VRAM `< 460 MB` while substantially reducing latency.
