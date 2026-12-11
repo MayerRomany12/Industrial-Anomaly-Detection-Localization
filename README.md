@@ -44,20 +44,31 @@ Industrial-Anomaly-Detection-Localization/
 │   ├── dataset_summary.md              # Verified statistics across all 15 MVTec AD categories
 │   └── dataset_stats.json              # Machine-readable dataset statistics
 ├── notebooks/
-│   └── 01_dataset_and_data_pipeline.ipynb  # Deliverable notebook: verification, EDA, visuals & batch tests
+│   ├── 01_dataset_and_data_pipeline.ipynb  # Deliverable notebook: verification, EDA, visuals & batch tests
+│   ├── 03_padim_training.ipynb             # Deliverable notebook: PaDiM fitting, reload check, metrics & visuals
+│   └── 04b_efficientad_training.ipynb      # Deliverable notebook: EfficientAD-M training, metrics & visuals
+├── results/
+│   ├── efficientad/                        # EfficientAD-M metrics, histories, and sample overlays
+│   └── padim/                              # PaDiM metrics, reload parity check, and sample overlays
 ├── scripts/
-│   └── verify_dataset.py               # Read-only integrity gate (verify+load, bidirectional masks, exit code 1 on errors)
+│   ├── verify_dataset.py                   # Read-only integrity gate (verify+load, bidirectional masks, exit code 1 on errors)
+│   ├── train_efficientad.py                # CLI to train, calibrate, and evaluate EfficientAD-M
+│   └── train_padim.py                      # CLI to fit, calibrate, reload-verify, and evaluate PaDiM
 ├── src/
 │   ├── data/
-│   │   ├── constants.py                # 15 categories, ImageNet stats, supported extensions, MVTEC_ROOT helper
-│   │   ├── transforms.py               # GeometricConfig, separated image/mask transforms, align_anomaly_map
-│   │   ├── mvtec.py                    # MVTecDataset & single-pass split_train_val_records
-│   │   └── dataloaders.py              # create_dataloaders & resolution-safe mvtec_collate_fn
+│   │   ├── constants.py                    # 15 categories, ImageNet stats, supported extensions, MVTEC_ROOT helper
+│   │   ├── transforms.py                   # GeometricConfig, separated image/mask transforms, align_anomaly_map
+│   │   ├── mvtec.py                        # MVTecDataset & single-pass split_train_val_records
+│   │   └── dataloaders.py                  # create_dataloaders & resolution-safe mvtec_collate_fn
 │   └── models/
-│       └── base.py                     # PredictionResult, PreprocessingConfig, ThresholdConfig, ModelConfig
+│       ├── base.py                         # PredictionResult, PreprocessingConfig, ThresholdConfig, ModelConfig
+│       ├── efficientad/                    # EfficientAD-M package, trainer, detector, and README
+│       └── padim/                          # PaDiM package, feature extractor, trainer, detector, and README
 └── tests/
-    ├── test_data_pipeline_unit.py      # CI-safe synthetic-data unit tests (no MVTec download needed)
-    └── test_data_pipeline_mvtec.py     # Real local MVTec AD integration tests (skips cleanly if absent)
+    ├── test_data_pipeline_unit.py          # CI-safe synthetic-data unit tests (no MVTec download needed)
+    ├── test_data_pipeline_mvtec.py         # Real local MVTec AD integration tests (skips cleanly if absent)
+    ├── test_efficientad.py                 # EfficientAD-M architecture & reload parity unit tests
+    └── test_padim.py                       # PaDiM feature extraction, Gaussian/Mahalanobis & reload unit tests
 ```
 
 ---
@@ -149,6 +160,24 @@ For complete documentation, see:
 - [`docs/data_pipeline.md`](docs/data_pipeline.md)
 - [`docs/model_interface.md`](docs/model_interface.md)
 - [`docs/dataset_summary.md`](docs/dataset_summary.md)
+- [`src/models/padim/README.md`](src/models/padim/README.md) (PaDiM settings, layers, dimensionality, and 15-category results)
+
+### Quickstart: PaDiM Fitting & Reloaded Inference
+
+```bash
+# Fit, calibrate (val-only), reload-verify, and evaluate all 15 categories:
+python scripts/train_padim.py --categories all
+```
+
+```python
+from src.models.padim import PaDiMDetector
+
+detector = PaDiMDetector.load("artifacts/padim/bottle")
+result = detector.predict("mvtec_anomaly_detection/bottle/test/broken_large/000.png")
+print(result.status, result.anomaly_score, result.anomaly_map_size, result.inference_time_ms)
+```
+
+Large per-category PaDiM artifacts (`artifacts/padim/<category>/stats.pt`, ~165.5 MB each) are excluded from Git via `.gitignore` and should be shared alongside `config.json` via the team's shared Google Drive.
 
 ---
 
