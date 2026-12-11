@@ -1,0 +1,425 @@
+{
+  "model": "padim",
+  "categories": [
+    {
+      "category": "bottle",
+      "parity_ok": true,
+      "max_score_diff": 0.0,
+      "max_map_diff": 0.0,
+      "samples": [
+        {
+          "image": "000.png",
+          "label": 0,
+          "defect_type": "good",
+          "status": "Normal",
+          "anomaly_score": 10.908084,
+          "score_diff": 0.0,
+          "map_diff": 0.0,
+          "inference_time_ms": 31.512
+        },
+        {
+          "image": "000.png",
+          "label": 1,
+          "defect_type": "broken_large",
+          "status": "Anomaly",
+          "anomaly_score": 27.644224,
+          "score_diff": 0.0,
+          "map_diff": 0.0,
+          "inference_time_ms": 30.365
+        }
+      ]
+    },
+    {
+      "category": "cable",
+      "parity_ok": true,
+      "max_score_diff": 0.0,
+      "max_map_diff": 0.0,
+      "samples": [
+        {
+          "image": "000.png",
+          "label": 0,
+          "defect_type": "good",
+          "status": "Normal",
+          "anomaly_score": 13.234559,
+          "score_diff": 0.0,
+          "map_diff": 0.0,
+          "inference_time_ms": 25.892
+        },
+        {
+          "image": "000.png",
+          "label": 1,
+          "defect_type": "bent_wire",
+          "status": "Anomaly",
+          "anomaly_score": 20.184448,
+          "score_diff": 0.0,
+          "map_diff": 0.0,
+          "inference_time_ms": 25.394
+        }
+      ]
+    },
+    {
+      "category": "capsule",
+      "parity_ok": true,
+      "max_score_diff": 0.0,
+      "max_map_diff": 0.0,
+      "samples": [
+        {
+          "image": "000.png",
+          "label": 0,
+          "defect_type": "good",
+          "status": "Normal",
+          "anomaly_score": 14.43843,
+          "score_diff": 0.0,
+          "map_diff": 0.0,
+          "inference_time_ms": 55.915
+        },
+        {
+          "image": "000.png",
+          "label": 1,
+          "defect_type": "crack",
+          "status": "Normal",
+          "anomaly_score": 17.424805,
+          "score_diff": 0.0,
+          "map_diff": 0.0,
+          "inference_time_ms": 70.71
+        }
+      ]
+    },
+    {
+      "category": "carpet",
+      "parity_ok": true,
+      "max_score_diff": 0.0,
+      "max_map_diff": 0.0,
+      "samples": [
+        {
+          "image": "000.png",
+          "label": 0,
+          "defect_type": "good",
+          "status": "Normal",
+          "anomaly_score": 9.413176,
+          "score_diff": 0.0,
+          "map_diff": 0.0,
+          "inference_time_ms": 55.955
+        },
+        {
+          "image": "000.png",
+          "label": 1,
+          "defect_type": "color",
+          "status": "Anomaly",
+          "anomaly_score": 15.891532,
+          "score_diff": 0.0,
+          "map_diff": 0.0,
+          "inference_time_ms": 55.144
+        }
+      ]
+    },
+    {
+      "category": "grid",
+      "parity_ok": true,
+      "max_score_diff": 0.0,
+      "max_map_diff": 0.0,
+      "samples": [
+        {
+          "image": "000.png",
+          "label": 0,
+          "defect_type": "good",
+          "status": "Normal",
+          "anomaly_score": 10.926401,
+          "score_diff": 0.0,
+          "map_diff": 0.0,
+          "inference_time_ms": 25.999
+        },
+        {
+          "image": "000.png",
+          "label": 1,
+          "defect_type": "bent",
+          "status": "Anomaly",
+          "anomaly_score": 11.339437,
+          "score_diff": 0.0,
+          "map_diff": 0.0,
+          "inference_time_ms": 26.175
+        }
+      ]
+    },
+    {
+      "category": "hazelnut",
+      "parity_ok": true,
+      "max_score_diff": 0.0,
+      "max_map_diff": 0.0,
+      "samples": [
+        {
+          "image": "000.png",
+          "label": 0,
+          "defect_type": "good",
+          "status": "Anomaly",
+          "anomaly_score": 18.021881,
+          "score_diff": 0.0,
+          "map_diff": 0.0,
+          "inference_time_ms": 58.098
+        },
+        {
+          "image": "000.png",
+          "label": 1,
+          "defect_type": "crack",
+          "status": "Anomaly",
+          "anomaly_score": 23.398426,
+          "score_diff": 0.0,
+          "map_diff": 0.0,
+          "inference_time_ms": 62.22
+        }
+      ]
+    },
+    {
+      "category": "leather",
+      "parity_ok": true,
+      "max_score_diff": 0.0,
+      "max_map_diff": 0.0,
+      "samples": [
+        {
+          "image": "000.png",
+          "label": 0,
+          "defect_type": "good",
+          "status": "Normal",
+          "anomaly_score": 8.714471,
+          "score_diff": 0.0,
+          "map_diff": 0.0,
+          "inference_time_ms": 31.907
+        },
+        {
+          "image": "000.png",
+          "label": 1,
+          "defect_type": "color",
+          "status": "Anomaly",
+          "anomaly_score": 29.245293,
+          "score_diff": 0.0,
+          "map_diff": 0.0,
+          "inference_time_ms": 26.72
+        }
+      ]
+    },
+    {
+      "category": "metal_nut",
+      "parity_ok": true,
+      "max_score_diff": 0.0,
+      "max_map_diff": 0.0,
+      "samples": [
+        {
+          "image": "000.png",
+          "label": 0,
+          "defect_type": "good",
+          "status": "Normal",
+          "anomaly_score": 13.063668,
+          "score_diff": 0.0,
+          "map_diff": 0.0,
+          "inference_time_ms": 25.325
+        },
+        {
+          "image": "000.png",
+          "label": 1,
+          "defect_type": "bent",
+          "status": "Anomaly",
+          "anomaly_score": 26.114912,
+          "score_diff": 0.0,
+          "map_diff": 0.0,
+          "inference_time_ms": 28.732
+        }
+      ]
+    },
+    {
+      "category": "pill",
+      "parity_ok": true,
+      "max_score_diff": 0.0,
+      "max_map_diff": 0.0,
+      "samples": [
+        {
+          "image": "000.png",
+          "label": 0,
+          "defect_type": "good",
+          "status": "Normal",
+          "anomaly_score": 16.014832,
+          "score_diff": 0.0,
+          "map_diff": 0.0,
+          "inference_time_ms": 55.674
+        },
+        {
+          "image": "000.png",
+          "label": 1,
+          "defect_type": "color",
+          "status": "Normal",
+          "anomaly_score": 14.196612,
+          "score_diff": 0.0,
+          "map_diff": 0.0,
+          "inference_time_ms": 55.185
+        }
+      ]
+    },
+    {
+      "category": "screw",
+      "parity_ok": true,
+      "max_score_diff": 0.0,
+      "max_map_diff": 0.0,
+      "samples": [
+        {
+          "image": "000.png",
+          "label": 0,
+          "defect_type": "good",
+          "status": "Normal",
+          "anomaly_score": 13.474008,
+          "score_diff": 0.0,
+          "map_diff": 0.0,
+          "inference_time_ms": 30.647
+        },
+        {
+          "image": "000.png",
+          "label": 1,
+          "defect_type": "manipulated_front",
+          "status": "Anomaly",
+          "anomaly_score": 19.941502,
+          "score_diff": 0.0,
+          "map_diff": 0.0,
+          "inference_time_ms": 27.856
+        }
+      ]
+    },
+    {
+      "category": "tile",
+      "parity_ok": true,
+      "max_score_diff": 0.0,
+      "max_map_diff": 0.0,
+      "samples": [
+        {
+          "image": "000.png",
+          "label": 0,
+          "defect_type": "good",
+          "status": "Normal",
+          "anomaly_score": 9.826656,
+          "score_diff": 0.0,
+          "map_diff": 0.0,
+          "inference_time_ms": 27.62
+        },
+        {
+          "image": "000.png",
+          "label": 1,
+          "defect_type": "crack",
+          "status": "Anomaly",
+          "anomaly_score": 25.340942,
+          "score_diff": 0.0,
+          "map_diff": 0.0,
+          "inference_time_ms": 30.048
+        }
+      ]
+    },
+    {
+      "category": "toothbrush",
+      "parity_ok": true,
+      "max_score_diff": 0.0,
+      "max_map_diff": 0.0,
+      "samples": [
+        {
+          "image": "000.png",
+          "label": 0,
+          "defect_type": "good",
+          "status": "Normal",
+          "anomaly_score": 10.706619,
+          "score_diff": 0.0,
+          "map_diff": 0.0,
+          "inference_time_ms": 29.353
+        },
+        {
+          "image": "000.png",
+          "label": 1,
+          "defect_type": "defective",
+          "status": "Anomaly",
+          "anomaly_score": 33.717739,
+          "score_diff": 0.0,
+          "map_diff": 0.0,
+          "inference_time_ms": 38.443
+        }
+      ]
+    },
+    {
+      "category": "transistor",
+      "parity_ok": true,
+      "max_score_diff": 0.0,
+      "max_map_diff": 0.0,
+      "samples": [
+        {
+          "image": "000.png",
+          "label": 0,
+          "defect_type": "good",
+          "status": "Normal",
+          "anomaly_score": 13.102257,
+          "score_diff": 0.0,
+          "map_diff": 0.0,
+          "inference_time_ms": 27.636
+        },
+        {
+          "image": "000.png",
+          "label": 1,
+          "defect_type": "bent_lead",
+          "status": "Anomaly",
+          "anomaly_score": 24.92655,
+          "score_diff": 0.0,
+          "map_diff": 0.0,
+          "inference_time_ms": 29.464
+        }
+      ]
+    },
+    {
+      "category": "wood",
+      "parity_ok": true,
+      "max_score_diff": 0.0,
+      "max_map_diff": 0.0,
+      "samples": [
+        {
+          "image": "000.png",
+          "label": 0,
+          "defect_type": "good",
+          "status": "Normal",
+          "anomaly_score": 10.336846,
+          "score_diff": 0.0,
+          "map_diff": 0.0,
+          "inference_time_ms": 10.444
+        },
+        {
+          "image": "000.png",
+          "label": 1,
+          "defect_type": "color",
+          "status": "Anomaly",
+          "anomaly_score": 24.696854,
+          "score_diff": 0.0,
+          "map_diff": 0.0,
+          "inference_time_ms": 24.544
+        }
+      ]
+    },
+    {
+      "category": "zipper",
+      "parity_ok": true,
+      "max_score_diff": 0.0,
+      "max_map_diff": 0.0,
+      "samples": [
+        {
+          "image": "000.png",
+          "label": 0,
+          "defect_type": "good",
+          "status": "Normal",
+          "anomaly_score": 7.977823,
+          "score_diff": 0.0,
+          "map_diff": 0.0,
+          "inference_time_ms": 19.831
+        },
+        {
+          "image": "000.png",
+          "label": 1,
+          "defect_type": "broken_teeth",
+          "status": "Normal",
+          "anomaly_score": 13.334028,
+          "score_diff": 0.0,
+          "map_diff": 0.0,
+          "inference_time_ms": 7.23
+        }
+      ]
+    }
+  ]
+}
