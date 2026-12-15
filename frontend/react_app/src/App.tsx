@@ -183,7 +183,7 @@ export default function App() {
               marginBottom: 6,
             }}
           >
-            <Cpu size={14} style={{ flexShrink: 0, color: '#38bdf8' }} />
+            <Cpu size={14} style={{ flexShrink: 0, color: '#e86f2c' }} />
             <span
               style={{
                 overflow: 'hidden',

@@ -41,9 +41,8 @@ st.markdown(
         50% { opacity: 0.45; }
     }
     .stApp {
-        background-color: #070b14;
-        background-image: radial-gradient(circle at 10% 0%, rgba(99, 102, 241, 0.12), transparent 36%);
-        color: #f8fafc;
+        background-color: #111214;
+        color: #eceef1;
     }
     .block-container {
         padding-top: 1.5rem;
@@ -55,121 +54,121 @@ st.markdown(
         align-items: center;
         justify-content: space-between;
         padding: 0.75rem 0 1.25rem 0;
-        border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+        border-bottom: 1px solid #282c32;
         margin-bottom: 1.25rem;
     }
     .qa-title {
-        font-size: 1.5rem;
+        font-size: 1.45rem;
         font-weight: 700;
-        color: #f8fafc;
-        letter-spacing: -0.02em;
+        color: #eceef1;
+        letter-spacing: 0.02em;
         margin: 0;
     }
     .qa-subtitle {
-        font-size: 0.9rem;
-        color: #94a3b8;
+        font-size: 0.88rem;
+        color: #9aa1ab;
         margin: 0.15rem 0 0 0;
     }
     .qa-pill {
         display: inline-flex;
         align-items: center;
         gap: 0.4rem;
-        padding: 0.35rem 0.8rem;
-        border-radius: 999px;
-        font-size: 0.8rem;
+        padding: 0.32rem 0.75rem;
+        border-radius: 5px;
+        font-size: 0.78rem;
         font-weight: 600;
-        border: 1px solid rgba(148, 163, 184, 0.2);
-        background: #0f1626;
-        color: #cbd5e1;
+        border: 1px solid #373c44;
+        background: #181a1e;
+        color: #9aa1ab;
     }
     .qa-pill-online {
-        background: rgba(16, 185, 129, 0.13);
-        border-color: rgba(16, 185, 129, 0.35);
-        color: #34d399;
+        background: rgba(34, 160, 107, 0.13);
+        border-color: rgba(34, 160, 107, 0.36);
+        color: #36b37e;
     }
     .qa-pill-offline {
-        background: rgba(239, 68, 68, 0.14);
-        border-color: rgba(239, 68, 68, 0.35);
-        color: #f87171;
+        background: rgba(222, 53, 11, 0.14);
+        border-color: rgba(222, 53, 11, 0.36);
+        color: #f0522c;
     }
     .qa-card {
-        background: #0f1626;
-        border: 1px solid rgba(148, 163, 184, 0.14);
-        border-radius: 14px;
+        background: #181a1e;
+        border: 1px solid #282c32;
+        border-radius: 8px;
         padding: 1.15rem 1.25rem;
         margin-bottom: 1rem;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
     }
     .verdict-pass {
-        background: rgba(16, 185, 129, 0.12);
-        border: 1px solid rgba(16, 185, 129, 0.34);
-        border-left: 5px solid #10b981;
-        border-radius: 12px;
-        padding: 1rem 1.25rem;
+        background: rgba(34, 160, 107, 0.12);
+        border: 1px solid rgba(34, 160, 107, 0.35);
+        border-left: 4px solid #22a06b;
+        border-radius: 7px;
+        padding: 0.95rem 1.2rem;
         color: #6ee7b7;
         margin-bottom: 1rem;
     }
     .verdict-reject {
-        background: rgba(239, 68, 68, 0.14);
-        border: 1px solid rgba(239, 68, 68, 0.35);
-        border-left: 5px solid #ef4444;
-        border-radius: 12px;
-        padding: 1rem 1.25rem;
-        color: #fca5a5;
+        background: rgba(222, 53, 11, 0.14);
+        border: 1px solid rgba(222, 53, 11, 0.36);
+        border-left: 4px solid #de350b;
+        border-radius: 7px;
+        padding: 0.95rem 1.2rem;
+        color: #f5927c;
         margin-bottom: 1rem;
     }
     .verdict-title {
-        font-size: 1.2rem;
+        font-size: 1.15rem;
         font-weight: 700;
-        color: #f8fafc;
+        color: #eceef1;
         margin: 0;
     }
     .verdict-meta {
-        font-size: 0.85rem;
-        color: #cbd5e1;
+        font-size: 0.84rem;
+        color: #9aa1ab;
         margin-top: 0.2rem;
     }
     .advisor-card {
-        background: #0f1626;
-        border: 1px solid rgba(148, 163, 184, 0.16);
-        border-radius: 12px;
+        background: #181a1e;
+        border: 1px solid #282c32;
+        border-top: 2px solid #e86f2c;
+        border-radius: 8px;
         padding: 1rem 1.1rem;
         height: 100%;
     }
     .advisor-usecase {
-        font-size: 0.74rem;
+        font-size: 0.72rem;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.05em;
-        color: #a5b4fc;
+        color: #e86f2c;
         margin-bottom: 0.35rem;
     }
     .advisor-model {
-        font-size: 1.12rem;
+        font-size: 1.1rem;
         font-weight: 700;
-        color: #f8fafc;
+        color: #eceef1;
         margin-bottom: 0.3rem;
     }
     .advisor-metric {
-        font-size: 0.8rem;
+        font-size: 0.78rem;
         font-weight: 600;
-        color: #34d399;
-        background: rgba(16, 185, 129, 0.12);
-        border: 1px solid rgba(16, 185, 129, 0.28);
-        padding: 0.25rem 0.55rem;
-        border-radius: 6px;
+        color: #36b37e;
+        background: rgba(34, 160, 107, 0.12);
+        border: 1px solid rgba(34, 160, 107, 0.3);
+        padding: 0.2rem 0.5rem;
+        border-radius: 4px;
         display: inline-block;
         margin-bottom: 0.55rem;
     }
     .advisor-desc {
         font-size: 0.82rem;
-        color: #94a3b8;
+        color: #9aa1ab;
         line-height: 1.48;
     }
     div[data-testid="stMetric"] {
-        background: #0f1626;
-        border: 1px solid rgba(148, 163, 184, 0.16);
-        border-radius: 12px;
+        background: #181a1e;
+        border: 1px solid #282c32;
+        border-radius: 8px;
         padding: 0.8rem 1rem;
     }
     </style>
@@ -872,15 +871,15 @@ with tab_benchmark:
                 color="display_name",
                 barmode="group",
                 range_y=[0, 1.05],
-                color_discrete_sequence=["#6366f1", "#10b981", "#f59e0b", "#38bdf8"],
+                color_discrete_sequence=["#e86f2c", "#22a06b", "#4c82c3", "#9aa1ab"],
                 labels={"display_name": "Model"},
             )
             fig_bar.update_layout(
                 height=340,
                 margin=dict(l=10, r=10, t=20, b=10),
-                paper_bgcolor="#0f1626",
-                plot_bgcolor="#0b1120",
-                font=dict(color="#e2e8f0"),
+                paper_bgcolor="#181a1e",
+                plot_bgcolor="#121417",
+                font=dict(color="#eceef1"),
                 legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
             )
             st.plotly_chart(fig_bar, use_container_width=True)
@@ -898,15 +897,15 @@ with tab_benchmark:
                     "image_auroc": "Image AUROC",
                     "display_name": "Model",
                 },
-                color_discrete_sequence=["#6366f1", "#10b981", "#f59e0b", "#38bdf8"],
+                color_discrete_sequence=["#e86f2c", "#22a06b", "#4c82c3", "#9aa1ab"],
             )
             fig_scatter.update_traces(textposition="top center")
             fig_scatter.update_layout(
                 height=340,
                 margin=dict(l=10, r=10, t=20, b=10),
-                paper_bgcolor="#0f1626",
-                plot_bgcolor="#0b1120",
-                font=dict(color="#e2e8f0"),
+                paper_bgcolor="#181a1e",
+                plot_bgcolor="#121417",
+                font=dict(color="#eceef1"),
                 showlegend=False,
                 yaxis=dict(range=[0.7, 1.03]),
             )

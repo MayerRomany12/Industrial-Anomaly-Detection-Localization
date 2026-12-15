@@ -186,7 +186,7 @@ export function CompareView({ models, categories }: CompareViewProps) {
               hidden
               onChange={(e) => setFile(e.target.files?.[0] || null)}
             />
-            <Upload size={20} style={{ color: 'var(--primary)', marginBottom: 4 }} />
+            <Upload size={20} style={{ color: 'var(--accent)', marginBottom: 4 }} />
             <div style={{ fontSize: '0.86rem', fontWeight: 600 }}>
               {file ? file.name : 'Click to choose an image to compare across models'}
             </div>

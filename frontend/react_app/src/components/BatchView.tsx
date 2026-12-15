@@ -185,7 +185,7 @@ export function BatchView({ models, categories, defaultModel }: BatchViewProps) 
             hidden
             onChange={(e) => setFiles(Array.from(e.target.files || []))}
           />
-          <Upload size={22} style={{ color: 'var(--primary)', marginBottom: 6 }} />
+          <Upload size={22} style={{ color: 'var(--accent)', marginBottom: 6 }} />
           <div style={{ fontSize: '0.88rem', fontWeight: 600 }}>
             {files.length > 0
               ? `${files.length} image(s) queued for inspection`

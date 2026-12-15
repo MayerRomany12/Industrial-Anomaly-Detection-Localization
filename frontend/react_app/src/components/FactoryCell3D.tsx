@@ -35,7 +35,7 @@ export function FactoryCell3D({
     const viewHeight = height
 
     const scene = new THREE.Scene()
-    scene.fog = new THREE.FogExp2(0x070b12, 0.065)
+    scene.fog = new THREE.FogExp2(0x121417, 0.055)
 
     const camera = new THREE.PerspectiveCamera(38, width / viewHeight, 0.1, 60)
     camera.position.set(4.8, 3.2, 5.2)
@@ -52,56 +52,56 @@ export function FactoryCell3D({
     renderer.toneMappingExposure = 1.15
     container.appendChild(renderer.domElement)
 
-    // Lighting — Matte Industrial Studio Rig
-    const hemi = new THREE.HemisphereLight(0x93c5fd, 0x0f172a, 0.85)
+    // Lighting — Neutral Factory Overhead Rig (No Sci-Fi Neon Tint)
+    const hemi = new THREE.HemisphereLight(0xf3f4f6, 0x181a1e, 0.95)
     scene.add(hemi)
 
-    const keyLight = new THREE.DirectionalLight(0xe0f2fe, 1.55)
+    const keyLight = new THREE.DirectionalLight(0xfffbeb, 1.5)
     keyLight.position.set(5, 8, 6)
     scene.add(keyLight)
 
-    const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.1)
+    const rimLight = new THREE.DirectionalLight(0xd1d5db, 0.85)
     rimLight.position.set(-6, 4, -4)
     scene.add(rimLight)
 
-    const statusPointLight = new THREE.PointLight(0x06b6d4, 2.2, 8)
+    const statusPointLight = new THREE.PointLight(0xe86f2c, 1.8, 7)
     statusPointLight.position.set(0, 2.1, 0)
     scene.add(statusPointLight)
 
-    // Industrial Floor Grid
-    const grid = new THREE.GridHelper(16, 28, 0x1e3a5f, 0x111a2b)
+    // Matte Graphite Floor Grid
+    const grid = new THREE.GridHelper(16, 28, 0x353a42, 0x1e2126)
     grid.position.y = -0.02
     scene.add(grid)
 
     const cellGroup = new THREE.Group()
     scene.add(cellGroup)
 
-    // Shared Matte Machined Materials
+    // Machined Gunmetal & Matte Industrial Steel Materials
     const matteSteel = new THREE.MeshStandardMaterial({
-      color: 0x182030,
-      roughness: 0.52,
-      metalness: 0.72,
+      color: 0x2a2e35,
+      roughness: 0.56,
+      metalness: 0.68,
     })
     const darkChassis = new THREE.MeshStandardMaterial({
-      color: 0x0d1320,
-      roughness: 0.68,
-      metalness: 0.55,
+      color: 0x17191d,
+      roughness: 0.72,
+      metalness: 0.48,
     })
     const beltMat = new THREE.MeshStandardMaterial({
-      color: 0x0a0f18,
-      roughness: 0.85,
-      metalness: 0.25,
+      color: 0x111316,
+      roughness: 0.88,
+      metalness: 0.18,
     })
     const chromeMat = new THREE.MeshStandardMaterial({
-      color: 0x94a3b8,
-      roughness: 0.22,
-      metalness: 0.92,
+      color: 0xa1a8b3,
+      roughness: 0.28,
+      metalness: 0.86,
     })
     const beaconMat = new THREE.MeshStandardMaterial({
-      color: 0x06b6d4,
-      emissive: 0x06b6d4,
-      emissiveIntensity: 1.6,
-      roughness: 0.25,
+      color: 0xe86f2c,
+      emissive: 0xe86f2c,
+      emissiveIntensity: 1.2,
+      roughness: 0.3,
     })
 
     // Conveyor Base & Side Rails
@@ -169,9 +169,9 @@ export function FactoryCell3D({
     lensRing.position.set(0, 1.6, 0)
     cellGroup.add(lensRing)
 
-    // Sweeping Volumetric Laser Plane
+    // Sweeping Industrial Laser Profilometer Plane (Safety Orange)
     const laserMat = new THREE.MeshBasicMaterial({
-      color: 0x06b6d4,
+      color: 0xe86f2c,
       transparent: true,
       opacity: 0.22,
       side: THREE.DoubleSide,
@@ -184,9 +184,9 @@ export function FactoryCell3D({
 
     // Laser Floor Contact Line
     const scanLineMat = new THREE.MeshBasicMaterial({
-      color: 0x38bdf8,
+      color: 0xe86f2c,
       transparent: true,
-      opacity: 0.85,
+      opacity: 0.88,
     })
     const scanLine = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.015, 1.36), scanLineMat)
     scanLine.position.set(0, 0.48, 0)
@@ -262,10 +262,10 @@ export function FactoryCell3D({
     })
     resizeObserver.observe(container)
 
-    const colorIdle = new THREE.Color(0x06b6d4)
-    const colorScan = new THREE.Color(0x38bdf8)
-    const colorPass = new THREE.Color(0x10b981)
-    const colorReject = new THREE.Color(0xef4444)
+    const colorIdle = new THREE.Color(0xe86f2c)
+    const colorScan = new THREE.Color(0xf59e0b)
+    const colorPass = new THREE.Color(0x22a06b)
+    const colorReject = new THREE.Color(0xde350b)
     const activeColor = colorIdle.clone()
 
     let rafId = 0

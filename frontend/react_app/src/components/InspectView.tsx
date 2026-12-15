@@ -3,12 +3,12 @@ import {
   AlertTriangle,
   Box,
   CheckCircle2,
+  Crosshair,
   Download,
   Grid3X3,
   Image as ImageIcon,
   Play,
   SlidersHorizontal,
-  Sparkles,
   Upload,
   XCircle,
 } from 'lucide-react'
@@ -548,7 +548,7 @@ export function InspectView({
               </>
             ) : (
               <div className="empty-state">
-                <Sparkles size={32} style={{ color: '#38bdf8' }} />
+                <Crosshair size={30} style={{ color: '#e86f2c' }} />
                 <h3>Select a test part on the conveyor strip or drop an image</h3>
                 <p>
                   Inspect parts with interactive split curtain comparison, 3-panel thermal views,
@@ -747,7 +747,7 @@ export function InspectView({
                 </div>
                 <div className="perf-bar-bg">
                   <div
-                    className="perf-bar-fill cyan"
+                    className="perf-bar-fill accent"
                     style={{ width: `${Math.min(100, catBench.image_f1 * 100)}%` }}
                   />
                 </div>

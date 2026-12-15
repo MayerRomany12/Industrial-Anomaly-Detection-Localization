@@ -37,7 +37,7 @@ export function Anomaly3DViewer({
     const viewHeight = height
 
     const scene = new THREE.Scene()
-    scene.fog = new THREE.FogExp2(0x06090f, 0.05)
+    scene.fog = new THREE.FogExp2(0x0d0e10, 0.045)
 
     const camera = new THREE.PerspectiveCamera(40, width / viewHeight, 0.1, 80)
     camera.position.set(0, 3.8, 5.2)
@@ -53,18 +53,18 @@ export function Anomaly3DViewer({
     renderer.toneMappingExposure = 1.18
     container.appendChild(renderer.domElement)
 
-    scene.add(new THREE.HemisphereLight(0xcffafe, 0x0f172a, 1.1))
-    const dirLight = new THREE.DirectionalLight(0xffffff, 1.45)
+    scene.add(new THREE.HemisphereLight(0xf3f4f6, 0x181a1e, 1.15))
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.4)
     dirLight.position.set(4, 7, 5)
     scene.add(dirLight)
 
-    const accentHex = status === 'Anomaly' ? 0xef4444 : 0x10b981
-    const ringLight = new THREE.PointLight(accentHex, 2.0, 12)
+    const accentHex = status === 'Anomaly' ? 0xde350b : 0x22a06b
+    const ringLight = new THREE.PointLight(accentHex, 1.5, 11)
     ringLight.position.set(0, 3.2, 0)
     scene.add(ringLight)
 
     // Precision Inspection Base Grid & Calibration Ring
-    const grid = new THREE.GridHelper(10, 20, 0x1e3a5f, 0x0f172a)
+    const grid = new THREE.GridHelper(10, 20, 0x353a42, 0x1b1e23)
     grid.position.y = -0.15
     scene.add(grid)
 
@@ -95,10 +95,10 @@ export function Anomaly3DViewer({
 
     // Subtle glowing wireframe overlay synced to the height mesh
     const wireMat = new THREE.MeshBasicMaterial({
-      color: status === 'Anomaly' ? 0xf87171 : 0x38bdf8,
+      color: status === 'Anomaly' ? 0xf0522c : 0x9aa1ab,
       wireframe: true,
       transparent: true,
-      opacity: 0.12,
+      opacity: 0.11,
     })
     const wireMesh = new THREE.Mesh(planeGeo, wireMat)
     wireMesh.position.y = 0.008
