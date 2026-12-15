@@ -9,11 +9,12 @@ import {
   Users,
 } from 'lucide-react'
 import {
-  API_BASE_URL,
   fetchCategories,
   fetchEvaluationSummary,
   fetchHealth,
   fetchModels,
+  getApiBaseUrl,
+  setApiBaseUrl,
 } from './api/client'
 import { BatchView } from './components/BatchView'
 import { BenchmarkView } from './components/BenchmarkView'
@@ -48,6 +49,7 @@ export default function App() {
   const [activePrediction, setActivePrediction] = useState<PredictionResponse | null>(null)
   const [history, setHistory] = useState<HistoryEntry[]>([])
   const [historyOpen, setHistoryOpen] = useState(false)
+  const [apiUrlInput, setApiUrlInput] = useState<string>(() => getApiBaseUrl())
 
   const loadBootstrap = () => {
     setBootLoading(true)
@@ -65,7 +67,7 @@ export default function App() {
         setBootError(
           err instanceof Error
             ? err.message
-            : `Cannot connect to Qualora API at ${API_BASE_URL}.`,
+            : `Cannot connect to Qualora API at ${getApiBaseUrl()}.`,
         )
       })
       .finally(() => setBootLoading(false))
@@ -222,18 +224,44 @@ export default function App() {
         {bootLoading ? (
           <div className="card empty-state animate-in">
             <h3>Connecting to Qualora Engine...</h3>
-            <p className="mono">{API_BASE_URL}</p>
+            <p className="mono">{getApiBaseUrl()}</p>
           </div>
         ) : bootError || !health ? (
           <div className="card empty-state animate-in">
-            <h3>Backend Server Unavailable</h3>
+            <h3>Connect to Local / Tunnel FastAPI Backend</h3>
             <p style={{ marginBottom: 16 }}>
-              Could not reach <code>{API_BASE_URL}</code> ({bootError}). Start FastAPI with{' '}
-              <code>uvicorn backend.main:app --host 127.0.0.1 --port 8000</code> and retry.
+              Could not reach <code>{getApiBaseUrl()}</code> ({bootError}). Paste your running
+              FastAPI or Cloudflare/ngrok HTTPS tunnel URL below:
             </p>
-            <button type="button" className="btn btn-primary" onClick={loadBootstrap}>
-              <RefreshCw size={15} /> Reconnect
-            </button>
+            <div
+              style={{
+                display: 'flex',
+                gap: 8,
+                justifyContent: 'center',
+                flexWrap: 'wrap',
+                maxWidth: 520,
+                margin: '0 auto',
+              }}
+            >
+              <input
+                type="url"
+                className="select-input"
+                style={{ flex: 1, minWidth: 260 }}
+                placeholder="https://xxxx.trycloudflare.com or http://127.0.0.1:8000"
+                value={apiUrlInput}
+                onChange={(e) => setApiUrlInput(e.target.value)}
+              />
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => {
+                  setApiBaseUrl(apiUrlInput)
+                  loadBootstrap()
+                }}
+              >
+                <RefreshCw size={15} /> Connect
+              </button>
+            </div>
           </div>
         ) : (
           <div className="animate-in" key={activeTab}>

@@ -13,9 +13,51 @@ import type {
   SamplesResponse,
 } from '../types/api'
 
-export const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'
-).replace(/\/+$/, '')
+const STORAGE_KEY = 'qualora_api_base_url'
+const ENV_DEFAULT_URL = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000').replace(
+  /\/+$/,
+  '',
+)
+
+export function getApiBaseUrl(): string {
+  try {
+    const saved = window.localStorage.getItem(STORAGE_KEY)
+    if (saved && saved.trim()) {
+      return saved.trim().replace(/\/+$/, '')
+    }
+  } catch {
+    // ignore storage restriction
+  }
+  return ENV_DEFAULT_URL
+}
+
+export function setApiBaseUrl(url: string): void {
+  try {
+    const clean = url.trim().replace(/\/+$/, '')
+    if (clean) {
+      window.localStorage.setItem(STORAGE_KEY, clean)
+    } else {
+      window.localStorage.removeItem(STORAGE_KEY)
+    }
+  } catch {
+    // ignore storage restriction
+  }
+}
+
+export const API_BASE_URL = ENV_DEFAULT_URL
+
+const COMMON_HEADERS: Record<string, string> = {
+  'ngrok-skip-browser-warning': 'true',
+}
+
+function apiFetch(path: string, init?: RequestInit): Promise<Response> {
+  const base = getApiBaseUrl()
+  const mergedHeaders = {
+    ...COMMON_HEADERS,
+    ...(init?.headers || {}),
+  }
+  return fetch(`${base}${path}`, { ...init, headers: mergedHeaders })
+}
 
 export class ApiError extends Error {
   status: number
@@ -43,29 +85,30 @@ async function handleResponse<T>(resp: Response): Promise<T> {
 
 export function resolveStaticUrl(path: string): string {
   if (path.startsWith('http://') || path.startsWith('https://')) return path
-  return `${API_BASE_URL}${path.startsWith('/') ? '' : '/'}${path}`
+  const base = getApiBaseUrl()
+  return `${base}${path.startsWith('/') ? '' : '/'}${path}`
 }
 
 export async function fetchHealth(): Promise<HealthResponse> {
-  return handleResponse(await fetch(`${API_BASE_URL}/api/health`))
+  return handleResponse(await apiFetch('/api/health'))
 }
 
 export async function fetchModels(): Promise<ModelsResponse> {
-  return handleResponse(await fetch(`${API_BASE_URL}/api/models`))
+  return handleResponse(await apiFetch('/api/models'))
 }
 
 export async function fetchCategories(): Promise<CategoriesResponse> {
-  return handleResponse(await fetch(`${API_BASE_URL}/api/categories`))
+  return handleResponse(await apiFetch('/api/categories'))
 }
 
 export async function fetchSamples(category: string, maxPerDefect = 2): Promise<SamplesResponse> {
   const qs = new URLSearchParams({ category, max_per_defect: String(maxPerDefect) })
-  return handleResponse(await fetch(`${API_BASE_URL}/api/samples?${qs.toString()}`))
+  return handleResponse(await apiFetch(`/api/samples?${qs.toString()}`))
 }
 
 export async function fetchBatchPresets(category: string): Promise<BatchPresetsResponse> {
   const qs = new URLSearchParams({ category })
-  return handleResponse(await fetch(`${API_BASE_URL}/api/samples/presets?${qs.toString()}`))
+  return handleResponse(await apiFetch(`/api/samples/presets?${qs.toString()}`))
 }
 
 export async function predictPresetBatch(params: {
@@ -77,7 +120,7 @@ export async function predictPresetBatch(params: {
   drawBoxes: boolean
 }): Promise<BatchResponse> {
   return handleResponse(
-    await fetch(`${API_BASE_URL}/api/samples/batch`, {
+    await apiFetch('/api/samples/batch', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -108,7 +151,7 @@ export async function predictUpload(params: {
   form.append('colormap', params.colormap)
   form.append('overlay_alpha', String(params.overlayAlpha))
   form.append('draw_boxes', String(params.drawBoxes))
-  return handleResponse(await fetch(`${API_BASE_URL}/api/predict`, { method: 'POST', body: form }))
+  return handleResponse(await apiFetch('/api/predict', { method: 'POST', body: form }))
 }
 
 export async function predictSample(params: {
@@ -120,7 +163,7 @@ export async function predictSample(params: {
   includeGroundTruth: boolean
 }): Promise<PredictionResponse> {
   return handleResponse(
-    await fetch(`${API_BASE_URL}/api/samples/predict`, {
+    await apiFetch('/api/samples/predict', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -150,9 +193,7 @@ export async function compareUpload(params: {
   form.append('colormap', params.colormap)
   form.append('overlay_alpha', String(params.overlayAlpha))
   form.append('draw_boxes', String(params.drawBoxes))
-  return handleResponse(
-    await fetch(`${API_BASE_URL}/api/predict/compare`, { method: 'POST', body: form }),
-  )
+  return handleResponse(await apiFetch('/api/predict/compare', { method: 'POST', body: form }))
 }
 
 export async function compareSample(params: {
@@ -164,7 +205,7 @@ export async function compareSample(params: {
   includeGroundTruth: boolean
 }): Promise<CompareResponse> {
   return handleResponse(
-    await fetch(`${API_BASE_URL}/api/samples/compare`, {
+    await apiFetch('/api/samples/compare', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -194,15 +235,13 @@ export async function predictBatch(params: {
   form.append('colormap', params.colormap)
   form.append('overlay_alpha', String(params.overlayAlpha))
   form.append('draw_boxes', String(params.drawBoxes))
-  return handleResponse(
-    await fetch(`${API_BASE_URL}/api/predict/batch`, { method: 'POST', body: form }),
-  )
+  return handleResponse(await apiFetch('/api/predict/batch', { method: 'POST', body: form }))
 }
 
 export async function fetchEvaluationSummary(): Promise<EvaluationSummaryResponse> {
-  return handleResponse(await fetch(`${API_BASE_URL}/api/evaluation/summary`))
+  return handleResponse(await apiFetch('/api/evaluation/summary'))
 }
 
 export async function fetchEvaluationAssets(): Promise<EvaluationAssetsResponse> {
-  return handleResponse(await fetch(`${API_BASE_URL}/api/evaluation/assets`))
+  return handleResponse(await apiFetch('/api/evaluation/assets'))
 }
