@@ -1,0 +1,5 @@
+model,tn,fp,fn,tp
+autoencoder,406,61,691,567
+padim,393,74,390,868
+patchcore,410,57,50,1208
+efficientad,403,64,247,1011
