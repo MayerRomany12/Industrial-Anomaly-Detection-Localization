@@ -121,7 +121,7 @@ export function BatchView({ models, categories, defaultModel }: BatchViewProps) 
             </label>
             <select
               id="batch-cat"
-              className="select-input"
+              className="select-input full"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
             >
@@ -138,14 +138,14 @@ export function BatchView({ models, categories, defaultModel }: BatchViewProps) 
             </label>
             <select
               id="batch-model"
-              className="select-input"
+              className="select-input full"
               value={model}
               onChange={(e) => setModel(e.target.value)}
             >
               {models.map((m) => (
                 <option key={m.name} value={m.name}>
                   {m.display_name}{' '}
-                  {m.available_categories.includes(category) ? '· Ready' : '· Missing'}
+                  {m.available_categories.includes(category) ? '· Ready' : '· Weights Needed'}
                 </option>
               ))}
             </select>
@@ -156,7 +156,7 @@ export function BatchView({ models, categories, defaultModel }: BatchViewProps) 
             </label>
             <select
               id="batch-cmap"
-              className="select-input"
+              className="select-input full"
               value={colormap}
               onChange={(e) => setColormap(e.target.value as ColormapName)}
             >
@@ -250,26 +250,22 @@ export function BatchView({ models, categories, defaultModel }: BatchViewProps) 
             </div>
           </div>
 
-          <div className="kpi-grid">
-            <div className="kpi-card">
+          <div className="kpi-strip">
+            <div className="kpi-tile">
               <div className="kpi-label">Total Parts</div>
               <div className="kpi-value">{result.total}</div>
             </div>
-            <div className="kpi-card">
+            <div className="kpi-tile">
               <div className="kpi-label">Passed</div>
-              <div className="kpi-value" style={{ color: 'var(--pass)' }}>
-                {result.passed}
-              </div>
+              <div className="kpi-value pass">{result.passed}</div>
             </div>
-            <div className="kpi-card">
+            <div className="kpi-tile">
               <div className="kpi-label">Rejected</div>
-              <div className="kpi-value" style={{ color: 'var(--reject)' }}>
-                {result.rejected}
-              </div>
+              <div className="kpi-value reject">{result.rejected}</div>
             </div>
-            <div className="kpi-card">
+            <div className="kpi-tile">
               <div className="kpi-label">Pass Rate</div>
-              <div className="kpi-value">{result.pass_rate_percent.toFixed(1)}%</div>
+              <div className="kpi-value accent">{result.pass_rate_percent.toFixed(1)}%</div>
             </div>
           </div>
 
@@ -292,7 +288,7 @@ export function BatchView({ models, categories, defaultModel }: BatchViewProps) 
                     className={item.prediction ? 'clickable' : ''}
                     style={
                       selectedItem?.index === item.index
-                        ? { backgroundColor: 'var(--primary-soft)' }
+                        ? { backgroundColor: 'var(--accent-soft)' }
                         : undefined
                     }
                     onClick={() => item.prediction && setSelectedItem(item)}

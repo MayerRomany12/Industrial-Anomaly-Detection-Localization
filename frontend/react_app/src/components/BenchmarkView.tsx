@@ -19,20 +19,24 @@ import type {
 
 interface BenchmarkViewProps {
   categories: CategoryInfo[]
+  initialSummary?: EvaluationSummaryResponse | null
 }
 
-const MODEL_COLORS = ['#2563eb', '#059669', '#f59e0b', '#64748b']
+const MODEL_COLORS = ['#6366f1', '#10b981', '#f59e0b', '#38bdf8']
 
-export function BenchmarkView({ categories }: BenchmarkViewProps) {
-  const [summary, setSummary] = useState<EvaluationSummaryResponse | null>(null)
+export function BenchmarkView({ categories, initialSummary }: BenchmarkViewProps) {
+  const [summary, setSummary] = useState<EvaluationSummaryResponse | null>(initialSummary ?? null)
   const [assets, setAssets] = useState<EvaluationAssetsResponse | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(!initialSummary)
   const [selectedCat, setSelectedCat] = useState(categories[0]?.name || 'bottle')
   const [selectedChartIdx, setSelectedChartIdx] = useState(0)
 
   useEffect(() => {
     let cancelled = false
-    Promise.all([fetchEvaluationSummary(), fetchEvaluationAssets()])
+    Promise.all([
+      initialSummary ? Promise.resolve(initialSummary) : fetchEvaluationSummary(),
+      fetchEvaluationAssets(),
+    ])
       .then(([s, a]) => {
         if (cancelled) return
         setSummary(s)
@@ -44,7 +48,7 @@ export function BenchmarkView({ categories }: BenchmarkViewProps) {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [initialSummary])
 
   if (loading) {
     return (
@@ -108,68 +112,66 @@ export function BenchmarkView({ categories }: BenchmarkViewProps) {
   const activeChart = assets?.charts[selectedChartIdx]
 
   const advisorIcon = (idx: number) => {
-    if (idx === 0) return <ShieldCheck size={17} style={{ color: '#2563eb' }} />
-    if (idx === 1) return <Award size={17} style={{ color: '#059669' }} />
-    if (idx === 2) return <Clock size={17} style={{ color: '#d97706' }} />
-    return <Cpu size={17} style={{ color: '#64748b' }} />
+    if (idx === 0) return <ShieldCheck size={17} style={{ color: '#818cf8' }} />
+    if (idx === 1) return <Award size={17} style={{ color: '#34d399' }} />
+    if (idx === 2) return <Clock size={17} style={{ color: '#fbbf24' }} />
+    return <Cpu size={17} style={{ color: '#38bdf8' }} />
   }
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-      {/* Factory Use-Case Advisor */}
-      <div>
-        <div style={{ marginBottom: 12 }}>
-          <h2 className="card-title" style={{ fontSize: '1.05rem' }}>
-            Factory Deployment Advisor
-          </h2>
-          <p className="card-subtitle" style={{ marginBottom: 0 }}>
-            Verified Task 5 recommendations across all 15 MVTec AD categories (Tesla T4, batch size
-            1).
+      <div className="page-header" style={{ marginBottom: 0 }}>
+        <div>
+          <h1 className="page-title">Benchmark &amp; Deployment Advisor</h1>
+          <p className="page-subtitle">
+            Verified Task 5 4-model macro results across all 15 MVTec AD categories (Tesla T4,
+            batch size 1).
           </p>
         </div>
+      </div>
 
-        <div className="advisor-grid">
-          {summary.advisor_recommendations.map((rec, idx) => (
-            <div key={rec.use_case} className="card" style={{ padding: '16px 18px' }}>
-              <div
+      {/* Factory Use-Case Advisor */}
+      <div className="advisor-grid">
+        {summary.advisor_recommendations.map((rec, idx) => (
+          <div key={rec.use_case} className="card" style={{ padding: '16px 18px' }}>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                marginBottom: 8,
+              }}
+            >
+              <span
                 style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  marginBottom: 8,
+                  fontSize: '0.7rem',
+                  fontWeight: 700,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.05em',
+                  color: '#a5b4fc',
                 }}
               >
-                <span
-                  style={{
-                    fontSize: '0.72rem',
-                    fontWeight: 700,
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.04em',
-                    color: 'var(--primary)',
-                  }}
-                >
-                  {rec.use_case}
-                </span>
-                {advisorIcon(idx)}
-              </div>
-              <div style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: 6 }}>
-                {rec.model_display_name}
-              </div>
-              <div className="badge badge-blue" style={{ marginBottom: 10 }}>
-                {rec.highlight_metric}
-              </div>
-              <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                {rec.rationale}
-              </p>
+                {rec.use_case}
+              </span>
+              {advisorIcon(idx)}
             </div>
-          ))}
-        </div>
+            <div style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: 6 }}>
+              {rec.model_display_name}
+            </div>
+            <div className="badge badge-accent" style={{ marginBottom: 10 }}>
+              {rec.highlight_metric}
+            </div>
+            <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+              {rec.rationale}
+            </p>
+          </div>
+        ))}
       </div>
 
       {/* Macro Chart + Summary Table */}
       <div className="card">
         <h3 className="card-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <BarChart3 size={17} /> 15-Category Macro Performance (%)
+          <BarChart3 size={17} style={{ color: '#818cf8' }} /> 15-Category Macro Performance (%)
         </h3>
         <p className="card-subtitle">
           Macro average across all 15 MVTec categories (Image AUROC, Pixel AUROC, Image F1, Pixel
@@ -179,18 +181,20 @@ export function BenchmarkView({ categories }: BenchmarkViewProps) {
         <div style={{ width: '100%', height: 320, marginBottom: 20 }}>
           <ResponsiveContainer>
             <BarChart data={macroBarData} margin={{ top: 8, right: 16, left: 0, bottom: 4 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-              <XAxis dataKey="metric" tick={{ fontSize: 12, fill: '#475569' }} />
-              <YAxis domain={[0, 100]} tick={{ fontSize: 12, fill: '#475569' }} unit="%" />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.14)" />
+              <XAxis dataKey="metric" tick={{ fontSize: 12, fill: '#94a3b8' }} />
+              <YAxis domain={[0, 100]} tick={{ fontSize: 12, fill: '#94a3b8' }} unit="%" />
               <Tooltip
                 formatter={(val: number) => [`${val.toFixed(1)}%`, '']}
                 contentStyle={{
+                  backgroundColor: '#0f1626',
                   borderRadius: 10,
-                  border: '1px solid #e2e8f0',
+                  border: '1px solid rgba(148,163,184,0.24)',
+                  color: '#f8fafc',
                   fontSize: '0.82rem',
                 }}
               />
-              <Legend wrapperStyle={{ fontSize: '0.82rem' }} />
+              <Legend wrapperStyle={{ fontSize: '0.82rem', color: '#94a3b8' }} />
               {modelKeys.map((key, idx) => (
                 <Bar
                   key={key}

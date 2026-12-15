@@ -31,14 +31,19 @@ st.set_page_config(
 )
 
 # ---------------------------------------------------------------------------
-# Clean Light-Mode Industrial QA Styling (spacious, readable, zero clutter)
+# Clean Dark Midnight Industrial QC Styling (Sentinex-inspired, zero clutter)
 # ---------------------------------------------------------------------------
 st.markdown(
     """
     <style>
+    @keyframes pulseDot {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.45; }
+    }
     .stApp {
-        background-color: #f8fafc;
-        color: #0f172a;
+        background-color: #070b14;
+        background-image: radial-gradient(circle at 10% 0%, rgba(99, 102, 241, 0.12), transparent 36%);
+        color: #f8fafc;
     }
     .block-container {
         padding-top: 1.5rem;
@@ -50,118 +55,120 @@ st.markdown(
         align-items: center;
         justify-content: space-between;
         padding: 0.75rem 0 1.25rem 0;
-        border-bottom: 1px solid #e2e8f0;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.14);
         margin-bottom: 1.25rem;
     }
     .qa-title {
         font-size: 1.5rem;
         font-weight: 700;
-        color: #0f172a;
+        color: #f8fafc;
         letter-spacing: -0.02em;
         margin: 0;
     }
     .qa-subtitle {
         font-size: 0.9rem;
-        color: #64748b;
+        color: #94a3b8;
         margin: 0.15rem 0 0 0;
     }
     .qa-pill {
         display: inline-flex;
         align-items: center;
         gap: 0.4rem;
-        padding: 0.35rem 0.75rem;
+        padding: 0.35rem 0.8rem;
         border-radius: 999px;
         font-size: 0.8rem;
         font-weight: 600;
-        border: 1px solid #e2e8f0;
-        background: #ffffff;
-        color: #334155;
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        background: #0f1626;
+        color: #cbd5e1;
     }
     .qa-pill-online {
-        background: #ecfdf5;
-        border-color: #a7f3d0;
-        color: #047857;
+        background: rgba(16, 185, 129, 0.13);
+        border-color: rgba(16, 185, 129, 0.35);
+        color: #34d399;
     }
     .qa-pill-offline {
-        background: #fef2f2;
-        border-color: #fecaca;
-        color: #b91c1c;
+        background: rgba(239, 68, 68, 0.14);
+        border-color: rgba(239, 68, 68, 0.35);
+        color: #f87171;
     }
     .qa-card {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
+        background: #0f1626;
+        border: 1px solid rgba(148, 163, 184, 0.14);
         border-radius: 14px;
         padding: 1.15rem 1.25rem;
         margin-bottom: 1rem;
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
     }
     .verdict-pass {
-        background: #ecfdf5;
-        border: 1px solid #a7f3d0;
-        border-left: 5px solid #059669;
+        background: rgba(16, 185, 129, 0.12);
+        border: 1px solid rgba(16, 185, 129, 0.34);
+        border-left: 5px solid #10b981;
         border-radius: 12px;
         padding: 1rem 1.25rem;
-        color: #065f46;
+        color: #6ee7b7;
         margin-bottom: 1rem;
     }
     .verdict-reject {
-        background: #fef2f2;
-        border: 1px solid #fecaca;
-        border-left: 5px solid #dc2626;
+        background: rgba(239, 68, 68, 0.14);
+        border: 1px solid rgba(239, 68, 68, 0.35);
+        border-left: 5px solid #ef4444;
         border-radius: 12px;
         padding: 1rem 1.25rem;
-        color: #991b1b;
+        color: #fca5a5;
         margin-bottom: 1rem;
     }
     .verdict-title {
-        font-size: 1.25rem;
+        font-size: 1.2rem;
         font-weight: 700;
+        color: #f8fafc;
         margin: 0;
     }
     .verdict-meta {
-        font-size: 0.86rem;
-        opacity: 0.9;
+        font-size: 0.85rem;
+        color: #cbd5e1;
         margin-top: 0.2rem;
     }
     .advisor-card {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
+        background: #0f1626;
+        border: 1px solid rgba(148, 163, 184, 0.16);
         border-radius: 12px;
         padding: 1rem 1.1rem;
         height: 100%;
     }
     .advisor-usecase {
-        font-size: 0.78rem;
+        font-size: 0.74rem;
         font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.04em;
-        color: #2563eb;
-        margin-bottom: 0.3rem;
+        letter-spacing: 0.05em;
+        color: #a5b4fc;
+        margin-bottom: 0.35rem;
     }
     .advisor-model {
-        font-size: 1.15rem;
+        font-size: 1.12rem;
         font-weight: 700;
-        color: #0f172a;
-        margin-bottom: 0.25rem;
+        color: #f8fafc;
+        margin-bottom: 0.3rem;
     }
     .advisor-metric {
-        font-size: 0.84rem;
+        font-size: 0.8rem;
         font-weight: 600;
-        color: #0f766e;
-        background: #f0fdfa;
+        color: #34d399;
+        background: rgba(16, 185, 129, 0.12);
+        border: 1px solid rgba(16, 185, 129, 0.28);
         padding: 0.25rem 0.55rem;
         border-radius: 6px;
         display: inline-block;
-        margin-bottom: 0.5rem;
+        margin-bottom: 0.55rem;
     }
     .advisor-desc {
-        font-size: 0.84rem;
-        color: #475569;
-        line-height: 1.45;
+        font-size: 0.82rem;
+        color: #94a3b8;
+        line-height: 1.48;
     }
     div[data-testid="stMetric"] {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
+        background: #0f1626;
+        border: 1px solid rgba(148, 163, 184, 0.16);
         border-radius: 12px;
         padding: 0.8rem 1rem;
     }
@@ -229,17 +236,18 @@ def render_score_gauge(score: float, threshold: float | None, status: str) -> go
             x=threshold,
             line_width=2.5,
             line_dash="dash",
-            line_color="#0f172a",
+            line_color="#f8fafc",
             annotation_text=f"Threshold ({threshold:.4f})",
             annotation_position="top right",
-            annotation_font=dict(size=11, color="#0f172a"),
+            annotation_font=dict(size=11, color="#e2e8f0"),
         )
     fig.update_layout(
         height=92,
         margin=dict(l=8, r=16, t=26, b=16),
         paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="#f1f5f9",
-        xaxis=dict(range=[0, upper], showgrid=True, gridcolor="#e2e8f0", zeroline=False),
+        plot_bgcolor="#0b1120",
+        font=dict(color="#94a3b8"),
+        xaxis=dict(range=[0, upper], showgrid=True, gridcolor="rgba(148,163,184,0.14)", zeroline=False),
         yaxis=dict(showticklabels=False),
         showlegend=False,
     )
@@ -353,7 +361,7 @@ with tab_inspect:
             index=model_names.index(default_model) if default_model in model_names else 0,
             format_func=lambda m: (
                 f"{model_by_name[m]['display_name']} "
-                f"({'Ready' if selected_cat in model_by_name[m]['available_categories'] else 'No Checkpoint'})"
+                f"({'Ready' if selected_cat in model_by_name[m]['available_categories'] else 'Weights Needed'})"
             ),
             key="inspect_model",
         )
@@ -491,8 +499,8 @@ with tab_inspect:
             st.markdown(
                 """
                 <div class="qa-card" style="text-align:center; padding: 3.5rem 2rem;">
-                    <div style="font-size: 1.15rem; font-weight: 600; color: #1e293b;">Ready for Inspection</div>
-                    <div style="font-size: 0.92rem; color: #64748b; margin-top: 0.4rem;">
+                    <div style="font-size: 1.15rem; font-weight: 600; color: #f8fafc;">Ready for Inspection</div>
+                    <div style="font-size: 0.92rem; color: #94a3b8; margin-top: 0.4rem;">
                         Choose a product category and either upload an image or pick an unseen MVTec test sample on the left.
                     </div>
                 </div>
@@ -864,14 +872,15 @@ with tab_benchmark:
                 color="display_name",
                 barmode="group",
                 range_y=[0, 1.05],
-                color_discrete_sequence=["#2563eb", "#059669", "#f59e0b", "#64748b"],
+                color_discrete_sequence=["#6366f1", "#10b981", "#f59e0b", "#38bdf8"],
                 labels={"display_name": "Model"},
             )
             fig_bar.update_layout(
                 height=340,
                 margin=dict(l=10, r=10, t=20, b=10),
-                paper_bgcolor="#ffffff",
-                plot_bgcolor="#f8fafc",
+                paper_bgcolor="#0f1626",
+                plot_bgcolor="#0b1120",
+                font=dict(color="#e2e8f0"),
                 legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
             )
             st.plotly_chart(fig_bar, use_container_width=True)
@@ -889,14 +898,15 @@ with tab_benchmark:
                     "image_auroc": "Image AUROC",
                     "display_name": "Model",
                 },
-                color_discrete_sequence=["#2563eb", "#059669", "#f59e0b", "#64748b"],
+                color_discrete_sequence=["#6366f1", "#10b981", "#f59e0b", "#38bdf8"],
             )
             fig_scatter.update_traces(textposition="top center")
             fig_scatter.update_layout(
                 height=340,
                 margin=dict(l=10, r=10, t=20, b=10),
-                paper_bgcolor="#ffffff",
-                plot_bgcolor="#f8fafc",
+                paper_bgcolor="#0f1626",
+                plot_bgcolor="#0b1120",
+                font=dict(color="#e2e8f0"),
                 showlegend=False,
                 yaxis=dict(range=[0.7, 1.03]),
             )

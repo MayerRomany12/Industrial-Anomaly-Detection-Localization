@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import {
   BarChart3,
+  Cpu,
   GitCompare,
   History,
   Layers,
@@ -8,7 +9,13 @@ import {
   ScanSearch,
   ShieldCheck,
 } from 'lucide-react'
-import { API_BASE_URL, fetchCategories, fetchHealth, fetchModels } from './api/client'
+import {
+  API_BASE_URL,
+  fetchCategories,
+  fetchEvaluationSummary,
+  fetchHealth,
+  fetchModels,
+} from './api/client'
 import { BatchView } from './components/BatchView'
 import { BenchmarkView } from './components/BenchmarkView'
 import { CompareView } from './components/CompareView'
@@ -16,6 +23,7 @@ import { HistoryDrawer } from './components/HistoryDrawer'
 import { InspectView } from './components/InspectView'
 import type {
   CategoryInfo,
+  EvaluationSummaryResponse,
   HealthResponse,
   HistoryEntry,
   ModelInfo,
@@ -30,6 +38,7 @@ export default function App() {
   const [models, setModels] = useState<ModelInfo[]>([])
   const [defaultModel, setDefaultModel] = useState<string>('efficientad')
   const [categories, setCategories] = useState<CategoryInfo[]>([])
+  const [evalSummary, setEvalSummary] = useState<EvaluationSummaryResponse | null>(null)
   const [bootLoading, setBootLoading] = useState(true)
   const [bootError, setBootError] = useState<string | null>(null)
 
@@ -40,12 +49,13 @@ export default function App() {
   const loadBootstrap = () => {
     setBootLoading(true)
     setBootError(null)
-    Promise.all([fetchHealth(), fetchModels(), fetchCategories()])
-      .then(([h, m, c]) => {
+    Promise.all([fetchHealth(), fetchModels(), fetchCategories(), fetchEvaluationSummary()])
+      .then(([h, m, c, ev]) => {
         setHealth(h)
         setModels(m.models)
         setDefaultModel(m.default_model)
         setCategories(c.categories)
+        setEvalSummary(ev)
       })
       .catch((err) => {
         setHealth(null)
@@ -66,86 +76,136 @@ export default function App() {
     setActivePrediction(prediction)
     const entry: HistoryEntry = {
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+      timestamp: new Date().toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      }),
       prediction,
     }
     setHistory((prev) => [entry, ...prev].slice(0, 25))
   }
 
   return (
-    <div>
-      {/* Clean Minimal Top Bar */}
-      <header className="topbar">
-        <div className="topbar-inner">
+    <div className="app-shell">
+      {/* Sleek Left Navigation Rail (Sentinex-inspired, super clean) */}
+      <aside className="sidebar">
+        <div>
           <div className="brand">
             <div className="brand-mark">
-              <ShieldCheck size={19} />
+              <ShieldCheck size={20} />
             </div>
             <div>
               <span className="brand-title">VisionQA</span>
-              <span className="brand-sub">Industrial Anomaly Localization</span>
+              <span className="brand-sub">Industrial Vision QC</span>
             </div>
           </div>
 
-          <nav className="nav-pills" aria-label="Main navigation">
+          <nav className="sidebar-nav" aria-label="Primary navigation">
             <button
               type="button"
-              className={`nav-pill ${activeTab === 'inspect' ? 'active' : ''}`}
+              className={`nav-item ${activeTab === 'inspect' ? 'active' : ''}`}
               onClick={() => setActiveTab('inspect')}
             >
-              <ScanSearch size={15} /> Inspect
+              <span className="nav-item-left">
+                <ScanSearch size={16} /> Vision QC
+              </span>
             </button>
             <button
               type="button"
-              className={`nav-pill ${activeTab === 'batch' ? 'active' : ''}`}
+              className={`nav-item ${activeTab === 'batch' ? 'active' : ''}`}
               onClick={() => setActiveTab('batch')}
             >
-              <Layers size={15} /> Batch QA
+              <span className="nav-item-left">
+                <Layers size={16} /> Batch Line
+              </span>
             </button>
             <button
               type="button"
-              className={`nav-pill ${activeTab === 'compare' ? 'active' : ''}`}
+              className={`nav-item ${activeTab === 'compare' ? 'active' : ''}`}
               onClick={() => setActiveTab('compare')}
             >
-              <GitCompare size={15} /> Compare
+              <span className="nav-item-left">
+                <GitCompare size={16} /> Compare Models
+              </span>
             </button>
             <button
               type="button"
-              className={`nav-pill ${activeTab === 'benchmark' ? 'active' : ''}`}
+              className={`nav-item ${activeTab === 'benchmark' ? 'active' : ''}`}
               onClick={() => setActiveTab('benchmark')}
             >
-              <BarChart3 size={15} /> Benchmark
+              <span className="nav-item-left">
+                <BarChart3 size={16} /> Benchmark
+              </span>
             </button>
-          </nav>
-
-          <div className="topbar-actions">
             <button
               type="button"
-              className="btn btn-secondary"
-              style={{ padding: '6px 12px', fontSize: '0.8rem' }}
+              className="nav-item"
               onClick={() => setHistoryOpen(true)}
             >
-              <History size={15} /> History ({history.length})
+              <span className="nav-item-left">
+                <History size={16} /> History
+              </span>
+              <span className="nav-count">{history.length}</span>
             </button>
-            <div className={`status-chip ${health ? 'online' : 'offline'}`}>
-              <span className="status-dot" />
-              {health
-                ? `${health.gpu_name ? 'GPU' : 'CPU'} · ${health.available_models_count}/4 Ready`
-                : 'Backend Offline'}
-            </div>
+          </nav>
+        </div>
+
+        {/* Bottom Compact Station Status */}
+        <div className="station-card">
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              marginBottom: 8,
+            }}
+          >
+            <span className="live-indicator" style={{ color: health ? 'var(--pass)' : 'var(--reject)' }}>
+              <span className={`live-dot ${health ? '' : 'offline'}`} />
+              {health ? 'API Live' : 'Offline'}
+            </span>
+            <span className="mono" style={{ color: 'var(--text-muted)', fontSize: '0.72rem' }}>
+              {health ? `${health.available_models_count}/4 Ready` : '0/4'}
+            </span>
+          </div>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 7,
+              color: 'var(--text-secondary)',
+              fontSize: '0.74rem',
+            }}
+          >
+            <Cpu size={14} style={{ flexShrink: 0, color: '#818cf8' }} />
+            <span
+              style={{
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+              }}
+              title={health?.gpu_name || health?.device || 'Disconnected'}
+            >
+              {health?.gpu_name
+                ? health.gpu_name.replace('NVIDIA GeForce ', '')
+                : health
+                  ? health.device.toUpperCase()
+                  : 'Server Offline'}
+            </span>
           </div>
         </div>
-      </header>
+      </aside>
 
-      {/* Main Content */}
-      <main className="main-container">
+      {/* Main Content Workspace */}
+      <main className="workspace">
         {bootLoading ? (
-          <div className="card empty-state">
-            <h3>Connecting to VisionQA API...</h3>
+          <div className="card empty-state animate-in">
+            <h3>Connecting to VisionQA Backend...</h3>
             <p className="mono">{API_BASE_URL}</p>
           </div>
         ) : bootError || !health ? (
-          <div className="card empty-state">
+          <div className="card empty-state animate-in">
             <h3>FastAPI Backend Unavailable</h3>
             <p style={{ marginBottom: 16 }}>
               Could not reach <code>{API_BASE_URL}</code> ({bootError}). Start the backend with{' '}
@@ -156,14 +216,17 @@ export default function App() {
             </button>
           </div>
         ) : (
-          <>
+          <div className="animate-in" key={activeTab}>
             {activeTab === 'inspect' && (
               <InspectView
                 models={models}
                 categories={categories}
                 defaultModel={defaultModel}
                 activePrediction={activePrediction}
+                history={history}
+                evalSummary={evalSummary}
                 onPredictionComplete={handlePredictionComplete}
+                onSelectHistory={(pred) => setActivePrediction(pred)}
               />
             )}
             {activeTab === 'batch' && (
@@ -176,8 +239,10 @@ export default function App() {
             {activeTab === 'compare' && (
               <CompareView models={models} categories={categories} />
             )}
-            {activeTab === 'benchmark' && <BenchmarkView categories={categories} />}
-          </>
+            {activeTab === 'benchmark' && (
+              <BenchmarkView categories={categories} initialSummary={evalSummary} />
+            )}
+          </div>
         )}
       </main>
 

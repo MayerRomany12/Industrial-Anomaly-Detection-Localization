@@ -20,7 +20,7 @@ export function HistoryDrawer({
 
   return (
     <div className="drawer-backdrop" onClick={onClose}>
-      <div className="drawer-panel" onClick={(e) => e.stopPropagation()}>
+      <div className="drawer-panel animate-in" onClick={(e) => e.stopPropagation()}>
         <div
           style={{
             display: 'flex',
@@ -34,7 +34,7 @@ export function HistoryDrawer({
             <h3 className="card-title" style={{ margin: 0 }}>
               Session History
             </h3>
-            <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+            <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
               {entries.length} inspection{entries.length === 1 ? '' : 's'}
             </span>
           </div>
@@ -60,7 +60,7 @@ export function HistoryDrawer({
               <button
                 key={entry.id}
                 type="button"
-                className="history-item"
+                className="feed-item"
                 onClick={() => {
                   onSelect(entry.prediction)
                   onClose()
@@ -69,7 +69,7 @@ export function HistoryDrawer({
                 <img
                   src={entry.prediction.overlay_png}
                   alt={entry.prediction.filename}
-                  className="history-thumb"
+                  className="feed-thumb"
                 />
                 <div style={{ minWidth: 0, flex: 1 }}>
                   <div
@@ -82,7 +82,7 @@ export function HistoryDrawer({
                   >
                     <span
                       style={{
-                        fontSize: '0.83rem',
+                        fontSize: '0.82rem',
                         fontWeight: 600,
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
@@ -96,12 +96,12 @@ export function HistoryDrawer({
                         entry.prediction.status === 'Anomaly' ? 'badge-reject' : 'badge-pass'
                       }`}
                     >
-                      {entry.prediction.status}
+                      {entry.prediction.status === 'Anomaly' ? 'REJECT' : 'PASS'}
                     </span>
                   </div>
                   <div
                     style={{
-                      fontSize: '0.75rem',
+                      fontSize: '0.73rem',
                       color: 'var(--text-muted)',
                       marginTop: 3,
                     }}

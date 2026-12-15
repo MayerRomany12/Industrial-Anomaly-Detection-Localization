@@ -2,8 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import {
   AlertTriangle,
   CheckCircle2,
-  ChevronDown,
-  ChevronUp,
   Download,
   Grid3X3,
   Image as ImageIcon,
@@ -17,6 +15,8 @@ import { ApiError, fetchSamples, predictSample, predictUpload } from '../api/cli
 import type {
   CategoryInfo,
   ColormapName,
+  EvaluationSummaryResponse,
+  HistoryEntry,
   ModelInfo,
   PredictionResponse,
   SampleItem,
@@ -29,7 +29,10 @@ interface InspectViewProps {
   categories: CategoryInfo[]
   defaultModel: string
   activePrediction: PredictionResponse | null
+  history: HistoryEntry[]
+  evalSummary: EvaluationSummaryResponse | null
   onPredictionComplete: (prediction: PredictionResponse) => void
+  onSelectHistory: (prediction: PredictionResponse) => void
 }
 
 export function InspectView({
@@ -37,19 +40,17 @@ export function InspectView({
   categories,
   defaultModel,
   activePrediction,
+  history,
+  evalSummary,
   onPredictionComplete,
+  onSelectHistory,
 }: InspectViewProps) {
   const [category, setCategory] = useState<string>(categories[0]?.name || 'bottle')
   const [model, setModel] = useState<string>(defaultModel || 'efficientad')
-  const [sourceMode, setSourceMode] = useState<'upload' | 'sample'>('sample')
-
-  const [selectedFile, setSelectedFile] = useState<File | null>(null)
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
-  const [isDragging, setIsDragging] = useState(false)
 
   const [samples, setSamples] = useState<SampleItem[]>([])
-  const [samplesLoading, setSamplesLoading] = useState(false)
   const [selectedSampleId, setSelectedSampleId] = useState<string | null>(null)
+  const [uploadedFile, setUploadedFile] = useState<File | null>(null)
   const [includeGroundTruth, setIncludeGroundTruth] = useState(true)
 
   const [showSettings, setShowSettings] = useState(false)
@@ -71,19 +72,12 @@ export function InspectView({
 
   useEffect(() => {
     let cancelled = false
-    setSamplesLoading(true)
     fetchSamples(category, 2)
       .then((res) => {
         if (cancelled) return
         setSamples(res.samples)
-        if (res.samples.length > 0) {
-          // Prefer first anomalous sample so first-click demo immediately highlights a defect
-          const firstAnom = res.samples.find((s) => s.is_anomalous) || res.samples[0]
-          setSelectedSampleId(firstAnom.sample_id)
-        } else {
-          setSelectedSampleId(null)
-          setSourceMode('upload')
-        }
+        const firstAnom = res.samples.find((s) => s.is_anomalous) || res.samples[0]
+        setSelectedSampleId(firstAnom ? firstAnom.sample_id : null)
       })
       .catch(() => {
         if (!cancelled) {
@@ -91,76 +85,86 @@ export function InspectView({
           setSelectedSampleId(null)
         }
       })
-      .finally(() => {
-        if (!cancelled) setSamplesLoading(false)
-      })
     return () => {
       cancelled = true
     }
   }, [category])
-
-  useEffect(() => {
-    return () => {
-      if (previewUrl) URL.revokeObjectURL(previewUrl)
-    }
-  }, [previewUrl])
 
   const selectedModelInfo = models.find((m) => m.name === model)
   const isCategoryReady = selectedModelInfo
     ? selectedModelInfo.available_categories.includes(category)
     : false
 
-  const handleFilePick = (file: File | null) => {
-    if (!file) return
-    if (previewUrl) URL.revokeObjectURL(previewUrl)
-    setSelectedFile(file)
-    setPreviewUrl(URL.createObjectURL(file))
-    setError(null)
-  }
+  const catBench = evalSummary?.category_metrics.find(
+    (r) => r.model === model && r.category === category,
+  )
 
-  const handleRun = async () => {
+  const sessionPass = history.filter((h) => h.prediction.status === 'Normal').length
+  const sessionReject = history.filter((h) => h.prediction.status === 'Anomaly').length
+
+  const runOnSample = async (sampleId: string) => {
     setError(null)
+    setUploadedFile(null)
+    setSelectedSampleId(sampleId)
     setLoading(true)
     try {
-      let result: PredictionResponse
-      if (sourceMode === 'upload') {
-        if (!selectedFile) {
-          setError('Please select an image file first.')
-          setLoading(false)
-          return
-        }
-        result = await predictUpload({
-          file: selectedFile,
-          model,
-          category,
-          colormap,
-          overlayAlpha,
-          drawBoxes,
-        })
-      } else {
-        if (!selectedSampleId) {
-          setError('Please pick a test sample first.')
-          setLoading(false)
-          return
-        }
-        result = await predictSample({
-          sampleId: selectedSampleId,
-          model,
-          colormap,
-          overlayAlpha,
-          drawBoxes,
-          includeGroundTruth,
-        })
-      }
-      onPredictionComplete(result)
+      const res = await predictSample({
+        sampleId,
+        model,
+        colormap,
+        overlayAlpha,
+        drawBoxes,
+        includeGroundTruth,
+      })
+      onPredictionComplete(res)
     } catch (err) {
-      if (err instanceof ApiError) {
-        setError(`HTTP ${err.status}: ${err.message}`)
-      } else {
-        setError(err instanceof Error ? err.message : 'Inference request failed.')
-      }
+      setError(
+        err instanceof ApiError
+          ? `HTTP ${err.status}: ${err.message}`
+          : err instanceof Error
+            ? err.message
+            : 'Inspection failed.',
+      )
     } finally {
       setLoading(false)
+    }
+  }
+
+  const runOnFile = async (file: File) => {
+    setError(null)
+    setUploadedFile(file)
+    setSelectedSampleId(null)
+    setLoading(true)
+    try {
+      const res = await predictUpload({
+        file,
+        model,
+        category,
+        colormap,
+        overlayAlpha,
+        drawBoxes,
+      })
+      onPredictionComplete(res)
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? `HTTP ${err.status}: ${err.message}`
+          : err instanceof Error
+            ? err.message
+            : 'Upload inspection failed.',
+      )
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handlePrimaryRun = () => {
+    if (uploadedFile) {
+      void runOnFile(uploadedFile)
+    } else if (selectedSampleId) {
+      void runOnSample(selectedSampleId)
+    } else {
+      fileInputRef.current?.click()
     }
   }
 
@@ -172,42 +176,33 @@ export function InspectView({
     link.click()
   }
 
-  const canRun =
-    !loading &&
-    ((sourceMode === 'upload' && selectedFile !== null) ||
-      (sourceMode === 'sample' && selectedSampleId !== null))
-
   return (
-    <div className="inspect-grid">
-      {/* Left Control Card — Clean & Uncluttered */}
-      <aside className="card">
-        <h2 className="card-title">Inspection Setup</h2>
-        <p className="card-subtitle">Select category, model, and part image.</p>
+    <div>
+      {/* Clean Top Header Strip */}
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">Vision Quality Inspection</h1>
+          <p className="page-subtitle">
+            Real-time industrial defect detection &amp; native-resolution pixel localization.
+          </p>
+        </div>
 
-        <div className="field">
-          <label className="field-label" htmlFor="cat-select">
-            Product Category
-          </label>
+        <div className="header-controls">
           <select
-            id="cat-select"
+            aria-label="Product Category"
             className="select-input"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
           >
             {categories.map((c) => (
               <option key={c.name} value={c.name}>
-                {c.display_name} ({c.group})
+                {c.display_name}
               </option>
             ))}
           </select>
-        </div>
 
-        <div className="field">
-          <label className="field-label" htmlFor="model-select">
-            Detection Model
-          </label>
           <select
-            id="model-select"
+            aria-label="Detection Model"
             className="select-input"
             value={model}
             onChange={(e) => setModel(e.target.value)}
@@ -216,450 +211,527 @@ export function InspectView({
               const ready = m.available_categories.includes(category)
               return (
                 <option key={m.name} value={m.name}>
-                  {m.display_name} — {ready ? 'Ready' : 'Checkpoint Missing'}
+                  {m.display_name} ({ready ? 'Ready' : 'Weights Needed'})
                 </option>
               )
             })}
           </select>
-        </div>
 
-        {!isCategoryReady && selectedModelInfo && (
-          <div className="alert alert-warn">
-            <AlertTriangle size={16} style={{ flexShrink: 0, marginTop: 2 }} />
-            <div>
-              <strong>{selectedModelInfo.display_name}</strong> checkpoint for{' '}
-              <code>{category}</code> is not in <code>artifacts/{model}/{category}/</code>.
-            </div>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => setShowSettings((prev) => !prev)}
+          >
+            <SlidersHorizontal size={15} /> Settings
+          </button>
+
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={loading || !isCategoryReady}
+            onClick={handlePrimaryRun}
+          >
+            <Play size={15} /> {loading ? 'Scanning...' : 'Inspect'}
+          </button>
+        </div>
+      </div>
+
+      {/* Collapsible Settings Strip (hidden by default so UI stays super clean) */}
+      {showSettings && (
+        <div className="settings-bar animate-in">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <span className="field-label" style={{ margin: 0 }}>
+              Colormap
+            </span>
+            <select
+              className="select-input"
+              value={colormap}
+              onChange={(e) => setColormap(e.target.value as ColormapName)}
+            >
+              <option value="turbo">Turbo</option>
+              <option value="inferno">Inferno</option>
+              <option value="magma">Magma</option>
+              <option value="jet">Jet</option>
+            </select>
           </div>
-        )}
 
-        <div className="segmented" role="tablist">
-          <button
-            type="button"
-            className={`segmented-btn ${sourceMode === 'sample' ? 'active' : ''}`}
-            onClick={() => setSourceMode('sample')}
-          >
-            Quick Test Sample
-          </button>
-          <button
-            type="button"
-            className={`segmented-btn ${sourceMode === 'upload' ? 'active' : ''}`}
-            onClick={() => setSourceMode('upload')}
-          >
-            Upload Image
-          </button>
-        </div>
-
-        {sourceMode === 'upload' ? (
-          <div
-            className={`dropzone ${isDragging ? 'dragging' : ''}`}
-            onClick={() => fileInputRef.current?.click()}
-            onDragOver={(e) => {
-              e.preventDefault()
-              setIsDragging(true)
-            }}
-            onDragLeave={() => setIsDragging(false)}
-            onDrop={(e) => {
-              e.preventDefault()
-              setIsDragging(false)
-              handleFilePick(e.dataTransfer.files[0] || null)
-            }}
-          >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <span className="field-label" style={{ margin: 0 }}>
+              Opacity <span className="mono">{Math.round(overlayAlpha * 100)}%</span>
+            </span>
             <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              hidden
-              onChange={(e) => handleFilePick(e.target.files?.[0] || null)}
+              type="range"
+              min={0}
+              max={1}
+              step={0.04}
+              value={overlayAlpha}
+              onChange={(e) => setOverlayAlpha(Number(e.target.value))}
             />
-            {previewUrl ? (
-              <>
-                <img src={previewUrl} alt="Preview" className="dropzone-preview" />
-                <div style={{ fontSize: '0.8rem', fontWeight: 600 }}>{selectedFile?.name}</div>
-                <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-                  Click or drop to replace
-                </div>
-              </>
-            ) : (
-              <>
-                <Upload size={24} style={{ color: 'var(--primary)', marginBottom: 6 }} />
-                <div style={{ fontSize: '0.86rem', fontWeight: 600 }}>
-                  Drop product image here
-                </div>
-                <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: 2 }}>
-                  PNG, JPG, BMP, or TIFF
-                </div>
-              </>
-            )}
           </div>
-        ) : (
+
+          <label style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: '0.8rem', color: 'var(--text-secondary)', cursor: 'pointer' }}>
+            <input type="checkbox" checked={drawBoxes} onChange={(e) => setDrawBoxes(e.target.checked)} />
+            Defect Boxes
+          </label>
+
+          <label style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: '0.8rem', color: 'var(--text-secondary)', cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={includeGroundTruth}
+              onChange={(e) => setIncludeGroundTruth(e.target.checked)}
+            />
+            Ground Truth IoU/Dice
+          </label>
+        </div>
+      )}
+
+      {!isCategoryReady && selectedModelInfo && (
+        <div className="alert alert-warn">
+          <AlertTriangle size={16} style={{ flexShrink: 0, marginTop: 2 }} />
           <div>
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                marginBottom: 8,
-              }}
-            >
-              <span className="field-label" style={{ margin: 0 }}>
-                Unseen Official Test Samples
-              </span>
-              <span style={{ fontSize: '0.73rem', color: 'var(--text-muted)' }}>
-                {samplesLoading ? 'Loading...' : `${samples.length} available`}
-              </span>
-            </div>
-
-            {samples.length === 0 && !samplesLoading ? (
-              <div className="alert alert-warn">
-                No local MVTec samples detected. Switch to <strong>Upload Image</strong>.
-              </div>
-            ) : (
-              <div className="sample-grid">
-                {samples.map((s) => (
-                  <button
-                    key={s.sample_id}
-                    type="button"
-                    className={`sample-tile ${selectedSampleId === s.sample_id ? 'selected' : ''}`}
-                    onClick={() => setSelectedSampleId(s.sample_id)}
-                    title={`${s.defect_type} / ${s.filename}`}
-                  >
-                    <img src={s.thumbnail_png} alt={s.filename} />
-                    <div className={`sample-tag ${s.is_anomalous ? 'anom' : 'good'}`}>
-                      {s.is_anomalous ? s.defect_type.replace('_', ' ') : 'good'}
-                    </div>
-                  </button>
-                ))}
-              </div>
-            )}
-
-            <label
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8,
-                fontSize: '0.82rem',
-                color: 'var(--text-secondary)',
-                marginBottom: 14,
-                cursor: 'pointer',
-              }}
-            >
-              <input
-                type="checkbox"
-                checked={includeGroundTruth}
-                onChange={(e) => setIncludeGroundTruth(e.target.checked)}
-              />
-              Show Ground Truth &amp; Live IoU / Dice
-            </label>
+            <strong>{selectedModelInfo.display_name}</strong> weights for <code>{category}</code>{' '}
+            are not downloaded locally yet. Place <code>config.json</code> &amp;{' '}
+            <code>{selectedModelInfo.artifact_file}</code> inside{' '}
+            <code>artifacts/{model}/{category}/</code> (or switch to{' '}
+            <strong>EfficientAD-M</strong>, which is Ready on all 15 categories).
           </div>
-        )}
+        </div>
+      )}
 
-        {/* Collapsible Display Options */}
-        <button
-          type="button"
-          className="settings-toggle"
-          onClick={() => setShowSettings((prev) => !prev)}
-        >
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}>
-            <SlidersHorizontal size={14} /> Display Settings
+      {error && (
+        <div className="alert alert-error">
+          <XCircle size={16} style={{ flexShrink: 0, marginTop: 2 }} />
+          <div>{error}</div>
+        </div>
+      )}
+
+      {/* Clean 4-Metric KPI Strip */}
+      <div className="kpi-strip">
+        <div className="kpi-tile">
+          <span className="kpi-label">Session Pass / Reject</span>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>
+            <span className="kpi-value pass">{sessionPass}</span>
+            <span style={{ color: 'var(--text-muted)' }}>/</span>
+            <span className="kpi-value reject">{sessionReject}</span>
+          </div>
+          <span className="kpi-sub">Inspected this session</span>
+        </div>
+
+        <div className="kpi-tile">
+          <span className="kpi-label">Anomaly Score</span>
+          <span
+            className={`kpi-value ${
+              activePrediction
+                ? activePrediction.status === 'Anomaly'
+                  ? 'reject'
+                  : 'pass'
+                : ''
+            }`}
+          >
+            {activePrediction ? activePrediction.anomaly_score.toFixed(4) : '—'}
           </span>
-          {showSettings ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-        </button>
+          <span className="kpi-sub">
+            {activePrediction?.image_threshold !== null && activePrediction?.image_threshold !== undefined
+              ? `Threshold ${activePrediction.image_threshold.toFixed(4)}`
+              : 'Select a part to inspect'}
+          </span>
+        </div>
 
-        {showSettings && (
-          <div className="settings-panel">
-            <div className="field">
-              <label className="field-label" htmlFor="cmap-select">
-                Heatmap Colormap
-              </label>
-              <select
-                id="cmap-select"
-                className="select-input"
-                value={colormap}
-                onChange={(e) => setColormap(e.target.value as ColormapName)}
-              >
-                <option value="turbo">Turbo (Recommended)</option>
-                <option value="inferno">Inferno</option>
-                <option value="magma">Magma</option>
-                <option value="jet">Jet</option>
-              </select>
+        <div className="kpi-tile">
+          <span className="kpi-label">Defect Area</span>
+          <span className="kpi-value warn">
+            {activePrediction ? `${activePrediction.defect_area_percent.toFixed(2)}%` : '—'}
+          </span>
+          <span className="kpi-sub">
+            {activePrediction
+              ? `${activePrediction.bounding_boxes.length} localized region(s)`
+              : 'Pixel-level coverage'}
+          </span>
+        </div>
+
+        <div className="kpi-tile">
+          <span className="kpi-label">Inference Latency</span>
+          <span className="kpi-value accent">
+            {activePrediction ? `${activePrediction.inference_time_ms.toFixed(1)} ms` : '—'}
+          </span>
+          <span className="kpi-sub">
+            {activePrediction
+              ? `Native ${activePrediction.original_size[1]}×${activePrediction.original_size[0]} px`
+              : selectedModelInfo?.display_name || 'GPU Ready'}
+          </span>
+        </div>
+      </div>
+
+      {/* Main 2-Column Stage + Slim Right Telemetry */}
+      <div className="qc-grid">
+        {/* Center Visual Inspection Stage */}
+        <section className="card">
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: 10,
+              marginBottom: 14,
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <h2 className="card-title" style={{ margin: 0 }}>
+                Live Inspection
+              </h2>
+              <span className="live-indicator">
+                <span className="live-dot" /> Live
+              </span>
+              {activePrediction && (
+                <span className="mono" style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
+                  {activePrediction.filename}
+                </span>
+              )}
             </div>
-            <div className="field">
-              <label className="field-label" htmlFor="alpha-slider">
-                Overlay Opacity: <span className="mono">{Math.round(overlayAlpha * 100)}%</span>
-              </label>
-              <input
-                id="alpha-slider"
-                type="range"
-                min={0}
-                max={1}
-                step={0.04}
-                value={overlayAlpha}
-                onChange={(e) => setOverlayAlpha(Number(e.target.value))}
-                style={{ width: '100%' }}
-              />
-            </div>
-            <label
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8,
-                fontSize: '0.82rem',
-                color: 'var(--text-secondary)',
-                cursor: 'pointer',
-              }}
-            >
-              <input
-                type="checkbox"
-                checked={drawBoxes}
-                onChange={(e) => setDrawBoxes(e.target.checked)}
-              />
-              Draw defect bounding boxes
-            </label>
-          </div>
-        )}
 
-        <button
-          type="button"
-          className="btn btn-primary btn-full"
-          disabled={!canRun}
-          onClick={handleRun}
-        >
-          <Play size={16} />
-          {loading ? 'Inspecting Part...' : 'Run Inspection'}
-        </button>
-      </aside>
-
-      {/* Right Main Inspection Stage */}
-      <section className="card">
-        {error && (
-          <div className="alert alert-error">
-            <XCircle size={17} style={{ flexShrink: 0, marginTop: 2 }} />
-            <div>{error}</div>
-          </div>
-        )}
-
-        {!activePrediction ? (
-          <div className="empty-state">
-            <Sparkles size={34} style={{ color: 'var(--primary)', opacity: 0.7 }} />
-            <h3>Ready for Visual Inspection</h3>
-            <p>
-              Pick an unseen official MVTec test sample or upload a product photo on the left, then
-              click <strong>Run Inspection</strong> to inspect pixel-level localization.
-            </p>
-          </div>
-        ) : (
-          <div>
-            {/* Clean Verdict Banner */}
-            <div
-              className={`verdict-banner ${
-                activePrediction.status === 'Anomaly' ? 'reject' : 'pass'
-              }`}
-            >
-              <div>
-                <h2 className="verdict-heading">
-                  {activePrediction.status === 'Anomaly' ? (
-                    <>
-                      <XCircle size={20} /> DEFECT DETECTED — REJECT
-                    </>
-                  ) : (
-                    <>
-                      <CheckCircle2 size={20} /> PASS — NORMAL PART
-                    </>
-                  )}
-                </h2>
-                <div className="verdict-sub">
-                  {activePrediction.model_display_name} ·{' '}
-                  {activePrediction.category.replace('_', ' ')} · {activePrediction.filename} ·{' '}
-                  <span className="mono">
-                    {activePrediction.original_size[1]}×{activePrediction.original_size[0]} px
-                  </span>
-                </div>
-              </div>
+            {activePrediction && (
               <div style={{ display: 'flex', gap: 8 }}>
                 <button
                   type="button"
                   className="btn btn-secondary"
+                  style={{ padding: '6px 11px', fontSize: '0.78rem' }}
                   onClick={() => setViewMode((m) => (m === 'split' ? 'panels' : 'split'))}
                 >
                   {viewMode === 'split' ? (
                     <>
-                      <Grid3X3 size={15} /> 3-Panel View
+                      <Grid3X3 size={14} /> 3-Panel
                     </>
                   ) : (
                     <>
-                      <ImageIcon size={15} /> Split Slider
+                      <ImageIcon size={14} /> Split Slider
                     </>
                   )}
                 </button>
-                <button type="button" className="btn btn-secondary" onClick={handleDownloadOverlay}>
-                  <Download size={15} /> Save Overlay
-                </button>
-              </div>
-            </div>
-
-            {/* 4 Clean KPI Cards */}
-            <div className="kpi-grid">
-              <div className="kpi-card">
-                <div className="kpi-label">Anomaly Score</div>
-                <div className="kpi-value">{activePrediction.anomaly_score.toFixed(4)}</div>
-              </div>
-              <div className="kpi-card">
-                <div className="kpi-label">Threshold</div>
-                <div className="kpi-value">
-                  {activePrediction.image_threshold !== null
-                    ? activePrediction.image_threshold.toFixed(4)
-                    : 'N/A'}
-                </div>
-              </div>
-              <div className="kpi-card">
-                <div className="kpi-label">Defect Area</div>
-                <div className="kpi-value">
-                  {activePrediction.defect_area_percent.toFixed(2)}%
-                </div>
-              </div>
-              <div className="kpi-card">
-                <div className="kpi-label">Latency</div>
-                <div className="kpi-value">{activePrediction.inference_time_ms.toFixed(1)} ms</div>
-              </div>
-            </div>
-
-            {/* Visual Score vs Threshold Gauge */}
-            <ScoreGauge
-              score={activePrediction.anomaly_score}
-              threshold={activePrediction.image_threshold}
-              status={activePrediction.status}
-            />
-
-            {/* Main Visual Inspector: Interactive Split Slider or 3-Panel Grid */}
-            {viewMode === 'split' ? (
-              <div>
-                <SplitImageSlider
-                  originalSrc={activePrediction.original_png}
-                  overlaySrc={activePrediction.overlay_png}
-                  leftLabel="Original Image"
-                  rightLabel={`Overlay (${activePrediction.bounding_boxes.length} region${
-                    activePrediction.bounding_boxes.length === 1 ? '' : 's'
-                  })`}
-                />
-                <p
-                  style={{
-                    textAlign: 'center',
-                    fontSize: '0.78rem',
-                    color: 'var(--text-muted)',
-                    marginTop: 10,
-                  }}
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  style={{ padding: '6px 11px', fontSize: '0.78rem' }}
+                  onClick={handleDownloadOverlay}
                 >
-                  Drag the slider handle left or right to compare the original part with localized
-                  defects at native {activePrediction.original_size[1]}×
-                  {activePrediction.original_size[0]} resolution.
-                </p>
-              </div>
-            ) : (
-              <div className="panel-grid-3">
-                <div className="visual-frame">
-                  <img src={activePrediction.original_png} alt="Original" />
-                  <div className="visual-caption">
-                    <span>Original</span>
-                    <span className="mono">
-                      {activePrediction.original_size[1]}×{activePrediction.original_size[0]}
-                    </span>
-                  </div>
-                </div>
-                <div className="visual-frame">
-                  <img src={activePrediction.heatmap_png} alt="Heatmap" />
-                  <div className="visual-caption">
-                    <span>Anomaly Map</span>
-                    <span>{activePrediction.colormap}</span>
-                  </div>
-                </div>
-                <div className="visual-frame">
-                  <img src={activePrediction.overlay_png} alt="Overlay" />
-                  <div className="visual-caption">
-                    <span>Localized Overlay</span>
-                    <span>{activePrediction.bounding_boxes.length} box(es)</span>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Ground Truth Verification Panel (for Official Unseen Test Samples) */}
-            {activePrediction.ground_truth && (
-              <div className="gt-card">
-                <div>
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 8,
-                      marginBottom: 8,
-                      flexWrap: 'wrap',
-                    }}
-                  >
-                    <strong style={{ fontSize: '0.9rem' }}>Ground Truth Verification</strong>
-                    <span
-                      className={`badge ${
-                        activePrediction.ground_truth.prediction_correct
-                          ? 'badge-pass'
-                          : 'badge-reject'
-                      }`}
-                    >
-                      {activePrediction.ground_truth.prediction_correct
-                        ? 'Prediction Matches GT'
-                        : 'Prediction Mismatch'}
-                    </span>
-                  </div>
-                  <p style={{ margin: '0 0 12px', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-                    Official unseen test label:{' '}
-                    <strong>{activePrediction.ground_truth.true_status}</strong> (defect type:{' '}
-                    <code>{activePrediction.ground_truth.defect_type}</code>).
-                  </p>
-                  {activePrediction.ground_truth.has_gt_mask && (
-                    <div
-                      style={{
-                        display: 'grid',
-                        gridTemplateColumns: 'repeat(3, 1fr)',
-                        gap: 10,
-                      }}
-                    >
-                      <div className="kpi-card" style={{ background: '#ffffff' }}>
-                        <div className="kpi-label">Pixel IoU</div>
-                        <div className="kpi-value" style={{ fontSize: '1.05rem' }}>
-                          {activePrediction.ground_truth.pixel_iou?.toFixed(3) ?? 'N/A'}
-                        </div>
-                      </div>
-                      <div className="kpi-card" style={{ background: '#ffffff' }}>
-                        <div className="kpi-label">Pixel Dice</div>
-                        <div className="kpi-value" style={{ fontSize: '1.05rem' }}>
-                          {activePrediction.ground_truth.pixel_dice?.toFixed(3) ?? 'N/A'}
-                        </div>
-                      </div>
-                      <div className="kpi-card" style={{ background: '#ffffff' }}>
-                        <div className="kpi-label">GT Area</div>
-                        <div className="kpi-value" style={{ fontSize: '1.05rem' }}>
-                          {activePrediction.ground_truth.gt_area_percent.toFixed(2)}%
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {activePrediction.ground_truth.gt_mask_png && (
-                  <div className="visual-frame">
-                    <img
-                      src={activePrediction.ground_truth.gt_mask_png}
-                      alt="Ground Truth Mask"
-                    />
-                    <div className="visual-caption">
-                      <span>Official Ground Truth Mask</span>
-                    </div>
-                  </div>
-                )}
+                  <Download size={14} /> Save PNG
+                </button>
               </div>
             )}
           </div>
-        )}
-      </section>
+
+          {/* Main Image Viewport with Laser Scan Animation */}
+          <div
+            className="stage-viewport"
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+              e.preventDefault()
+              const f = e.dataTransfer.files?.[0]
+              if (f) void runOnFile(f)
+            }}
+          >
+            {loading && (
+              <div className="scan-overlay">
+                <div className="scan-beam" />
+                <span>Analyzing {category.replace('_', ' ')} surface...</span>
+              </div>
+            )}
+
+            {activePrediction ? (
+              <>
+                <div
+                  className={`floating-verdict ${
+                    activePrediction.status === 'Anomaly' ? 'reject' : 'pass'
+                  }`}
+                >
+                  {activePrediction.status === 'Anomaly' ? (
+                    <>
+                      <XCircle size={14} /> REJECT · DEFECT
+                    </>
+                  ) : (
+                    <>
+                      <CheckCircle2 size={14} /> PASS · NORMAL
+                    </>
+                  )}
+                </div>
+
+                {viewMode === 'split' ? (
+                  <SplitImageSlider
+                    originalSrc={activePrediction.original_png}
+                    overlaySrc={activePrediction.overlay_png}
+                    leftLabel="Original"
+                    rightLabel={`Overlay (${activePrediction.bounding_boxes.length} zone${
+                      activePrediction.bounding_boxes.length === 1 ? '' : 's'
+                    })`}
+                  />
+                ) : (
+                  <div className="panel-grid-3">
+                    <div className="visual-frame">
+                      <img src={activePrediction.original_png} alt="Original" />
+                      <div className="visual-caption">Original</div>
+                    </div>
+                    <div className="visual-frame">
+                      <img src={activePrediction.heatmap_png} alt="Heatmap" />
+                      <div className="visual-caption">Anomaly Map</div>
+                    </div>
+                    <div className="visual-frame">
+                      <img src={activePrediction.overlay_png} alt="Overlay" />
+                      <div className="visual-caption">Localized Overlay</div>
+                    </div>
+                  </div>
+                )}
+              </>
+            ) : (
+              <div className="empty-state">
+                <Sparkles size={32} style={{ color: '#818cf8' }} />
+                <h3>Click any test sample below or drop an image here</h3>
+                <p>
+                  Instant pixel-level defect inspection with interactive before/after slider and
+                  verified ground-truth comparison.
+                </p>
+              </div>
+            )}
+          </div>
+
+          {/* Horizontal Filmstrip (Sentinex style — 1-click unseen test samples + Upload) */}
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            hidden
+            onChange={(e) => {
+              const f = e.target.files?.[0]
+              if (f) void runOnFile(f)
+            }}
+          />
+          <div className="filmstrip">
+            <button
+              type="button"
+              className="film-upload-tile"
+              onClick={() => fileInputRef.current?.click()}
+              title="Upload your own product image"
+            >
+              <Upload size={18} />
+              <span>Upload</span>
+            </button>
+
+            {samples.map((s) => (
+              <button
+                key={s.sample_id}
+                type="button"
+                className={`film-tile ${selectedSampleId === s.sample_id ? 'selected' : ''}`}
+                disabled={loading || !isCategoryReady}
+                onClick={() => void runOnSample(s.sample_id)}
+                title={`Click to inspect unseen test sample: ${s.defect_type}/${s.filename}`}
+              >
+                <img src={s.thumbnail_png} alt={s.filename} />
+                <div className={`film-label ${s.is_anomalous ? 'reject' : 'pass'}`}>
+                  {s.is_anomalous ? s.defect_type.replace('_', ' ') : 'PASS · good'}
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {/* Slim Right Telemetry Stack (Clean & Uncluttered) */}
+        <aside style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          {/* 1. Score vs Threshold Gauge */}
+          <div className="card" style={{ padding: '16px 18px' }}>
+            <h3 className="card-title" style={{ marginBottom: 12 }}>
+              Decision Telemetry
+            </h3>
+            {activePrediction ? (
+              <>
+                <ScoreGauge
+                  score={activePrediction.anomaly_score}
+                  threshold={activePrediction.image_threshold}
+                  status={activePrediction.status}
+                />
+                {activePrediction.ground_truth && (
+                  <div
+                    style={{
+                      marginTop: 12,
+                      paddingTop: 12,
+                      borderTop: '1px solid var(--border)',
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        marginBottom: 8,
+                      }}
+                    >
+                      <span style={{ fontSize: '0.78rem', fontWeight: 600 }}>Ground Truth</span>
+                      <span
+                        className={`badge ${
+                          activePrediction.ground_truth.prediction_correct
+                            ? 'badge-pass'
+                            : 'badge-reject'
+                        }`}
+                      >
+                        {activePrediction.ground_truth.prediction_correct ? 'Match' : 'Mismatch'}
+                      </span>
+                    </div>
+                    {activePrediction.ground_truth.has_gt_mask && (
+                      <div
+                        style={{
+                          display: 'grid',
+                          gridTemplateColumns: '1fr 1fr',
+                          gap: 8,
+                          marginBottom: 10,
+                        }}
+                      >
+                        <div className="gauge-box" style={{ padding: '8px 10px' }}>
+                          <div className="kpi-label">Pixel IoU</div>
+                          <div className="mono" style={{ fontWeight: 700, fontSize: '0.95rem' }}>
+                            {activePrediction.ground_truth.pixel_iou?.toFixed(3) ?? '—'}
+                          </div>
+                        </div>
+                        <div className="gauge-box" style={{ padding: '8px 10px' }}>
+                          <div className="kpi-label">Pixel Dice</div>
+                          <div className="mono" style={{ fontWeight: 700, fontSize: '0.95rem' }}>
+                            {activePrediction.ground_truth.pixel_dice?.toFixed(3) ?? '—'}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                    {activePrediction.ground_truth.gt_mask_png && (
+                      <div className="visual-frame">
+                        <img
+                          src={activePrediction.ground_truth.gt_mask_png}
+                          alt="Ground Truth Mask"
+                        />
+                        <div className="visual-caption">
+                          <span>GT Mask ({activePrediction.ground_truth.defect_type})</span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </>
+            ) : (
+              <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+                Run an inspection to see live anomaly score vs calibrated operating threshold.
+              </p>
+            )}
+          </div>
+
+          {/* 2. Verified Model Performance Bars (Sentinex bottom-right style!) */}
+          {catBench && (
+            <div className="card" style={{ padding: '16px 18px' }}>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  marginBottom: 12,
+                }}
+              >
+                <h3 className="card-title" style={{ margin: 0 }}>
+                  Model Performance
+                </h3>
+                <span className="badge badge-accent">{category}</span>
+              </div>
+
+              <div className="perf-row">
+                <div className="perf-top">
+                  <span style={{ color: 'var(--text-secondary)' }}>Image AUROC</span>
+                  <span className="mono" style={{ fontWeight: 600 }}>
+                    {(catBench.image_auroc * 100).toFixed(1)}%
+                  </span>
+                </div>
+                <div className="perf-bar-bg">
+                  <div
+                    className="perf-bar-fill"
+                    style={{ width: `${Math.min(100, catBench.image_auroc * 100)}%` }}
+                  />
+                </div>
+              </div>
+
+              <div className="perf-row">
+                <div className="perf-top">
+                  <span style={{ color: 'var(--text-secondary)' }}>Pixel AUROC</span>
+                  <span className="mono" style={{ fontWeight: 600 }}>
+                    {(catBench.pixel_auroc * 100).toFixed(1)}%
+                  </span>
+                </div>
+                <div className="perf-bar-bg">
+                  <div
+                    className="perf-bar-fill"
+                    style={{ width: `${Math.min(100, catBench.pixel_auroc * 100)}%` }}
+                  />
+                </div>
+              </div>
+
+              <div className="perf-row">
+                <div className="perf-top">
+                  <span style={{ color: 'var(--text-secondary)' }}>Image F1</span>
+                  <span className="mono" style={{ fontWeight: 600 }}>
+                    {(catBench.image_f1 * 100).toFixed(1)}%
+                  </span>
+                </div>
+                <div className="perf-bar-bg">
+                  <div
+                    className="perf-bar-fill indigo"
+                    style={{ width: `${Math.min(100, catBench.image_f1 * 100)}%` }}
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* 3. Recent Inspections Feed (top 3, clean & clickable) */}
+          {history.length > 0 && (
+            <div className="card" style={{ padding: '16px 18px' }}>
+              <h3 className="card-title" style={{ marginBottom: 10 }}>
+                Recent Inspections
+              </h3>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                {history.slice(0, 3).map((entry) => (
+                  <button
+                    key={entry.id}
+                    type="button"
+                    className="feed-item"
+                    onClick={() => onSelectHistory(entry.prediction)}
+                  >
+                    <img
+                      src={entry.prediction.overlay_png}
+                      alt={entry.prediction.filename}
+                      className="feed-thumb"
+                    />
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div
+                        style={{
+                          fontSize: '0.8rem',
+                          fontWeight: 600,
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {entry.prediction.filename}
+                      </div>
+                      <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                        {entry.timestamp} ·{' '}
+                        <span className="mono">{entry.prediction.anomaly_score.toFixed(3)}</span>
+                      </div>
+                    </div>
+                    <span
+                      className={`badge ${
+                        entry.prediction.status === 'Anomaly' ? 'badge-reject' : 'badge-pass'
+                      }`}
+                    >
+                      {entry.prediction.status === 'Anomaly' ? 'REJECT' : 'PASS'}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </aside>
+      </div>
     </div>
   )
 }

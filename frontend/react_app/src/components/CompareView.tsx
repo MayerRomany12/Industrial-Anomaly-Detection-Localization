@@ -112,7 +112,7 @@ export function CompareView({ models, categories }: CompareViewProps) {
             </label>
             <select
               id="cmp-cat"
-              className="select-input"
+              className="select-input full"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
             >
@@ -138,7 +138,7 @@ export function CompareView({ models, categories }: CompareViewProps) {
                     style={{ padding: '7px 12px', fontSize: '0.8rem' }}
                     onClick={() => toggleModel(m.name)}
                   >
-                    {m.display_name} {!ready && '(No ckpt)'}
+                    {m.display_name} {!ready && '(Weights Needed)'}
                   </button>
                 )
               })}
@@ -265,25 +265,25 @@ export function CompareView({ models, categories }: CompareViewProps) {
                       fontSize: '0.8rem',
                     }}
                   >
-                    <div className="kpi-card" style={{ padding: '8px 10px' }}>
+                    <div className="gauge-box" style={{ padding: '8px 10px' }}>
                       <div className="kpi-label">Score</div>
                       <div className="mono" style={{ fontWeight: 700 }}>
                         {item.prediction.anomaly_score.toFixed(4)}
                       </div>
                     </div>
-                    <div className="kpi-card" style={{ padding: '8px 10px' }}>
+                    <div className="gauge-box" style={{ padding: '8px 10px' }}>
                       <div className="kpi-label">Latency</div>
                       <div className="mono" style={{ fontWeight: 700 }}>
                         {item.prediction.inference_time_ms.toFixed(1)} ms
                       </div>
                     </div>
-                    <div className="kpi-card" style={{ padding: '8px 10px' }}>
+                    <div className="gauge-box" style={{ padding: '8px 10px' }}>
                       <div className="kpi-label">Threshold</div>
                       <div className="mono" style={{ fontWeight: 700 }}>
                         {item.prediction.image_threshold?.toFixed(4) ?? 'N/A'}
                       </div>
                     </div>
-                    <div className="kpi-card" style={{ padding: '8px 10px' }}>
+                    <div className="gauge-box" style={{ padding: '8px 10px' }}>
                       <div className="kpi-label">Defect Area</div>
                       <div className="mono" style={{ fontWeight: 700 }}>
                         {item.prediction.defect_area_percent.toFixed(2)}%
