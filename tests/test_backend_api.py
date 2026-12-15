@@ -480,3 +480,26 @@ def test_live_efficientad_bottle_and_ground_truth() -> None:
     assert 0.0 < bad_data["ground_truth"]["pixel_iou"] <= 1.0
     assert 0.0 < bad_data["ground_truth"]["pixel_dice"] <= 1.0
     assert _decode_data_uri(bad_data["ground_truth"]["gt_mask_png"]).size == (900, 900)
+
+    # 4. Live preset test batches (/api/samples/presets + /api/samples/batch)
+    p_resp = live_client.get("/api/samples/presets", params={"category": "bottle"})
+    assert p_resp.status_code == 200, p_resp.text
+    p_data = p_resp.json()
+    assert p_data["mvtec_available"] is True
+    assert len(p_data["presets"]) == 3
+
+    sb_resp = live_client.post(
+        "/api/samples/batch",
+        json={
+            "category": "bottle",
+            "model": "efficientad",
+            "preset_id": "balanced_shift",
+            "include_ground_truth": True,
+        },
+    )
+    assert sb_resp.status_code == 200, sb_resp.text
+    sb_data = sb_resp.json()
+    assert sb_data["total"] == 8
+    assert sb_data["passed"] >= 1
+    assert sb_data["rejected"] >= 1
+    assert sb_data["items"][0]["prediction"]["ground_truth"] is not None

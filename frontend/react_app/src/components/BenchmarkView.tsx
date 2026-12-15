@@ -339,7 +339,6 @@ export function BenchmarkView({ categories, initialSummary }: BenchmarkViewProps
             <thead>
               <tr>
                 <th>Model</th>
-                <th>Owner</th>
                 <th>Img AUROC</th>
                 <th>Pix AUROC</th>
                 <th>Img F1</th>
@@ -353,9 +352,6 @@ export function BenchmarkView({ categories, initialSummary }: BenchmarkViewProps
               {summary.macro_summary.map((row) => (
                 <tr key={row.model}>
                   <td style={{ fontWeight: 700 }}>{row.display_name || row.model}</td>
-                  <td>
-                    <span className="badge badge-neutral">{row.owner || row.scope}</span>
-                  </td>
                   <td className="mono">{(row.image_auroc * 100).toFixed(1)}%</td>
                   <td className="mono">{(row.pixel_auroc * 100).toFixed(1)}%</td>
                   <td className="mono">{(row.image_f1 * 100).toFixed(1)}%</td>

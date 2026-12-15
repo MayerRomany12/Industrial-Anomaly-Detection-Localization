@@ -10,6 +10,9 @@ from PIL import Image, UnidentifiedImageError
 from backend.config import BackendSettings
 from backend.schemas import (
     BatchItemResult,
+    BatchPresetId,
+    BatchPresetInfo,
+    BatchPresetsResponse,
     BatchResponse,
     ColormapName,
     CompareModelResult,
@@ -525,4 +528,193 @@ class InferenceService:
             filename=f"{defect_type}/{img_path.name}",
             original_size=[orig_h, orig_w],
             results=results,
+        )
+
+    def _collect_preset_files(
+        self, category: str
+    ) -> dict[BatchPresetId, tuple[str, str, list[tuple[str, Path]], int, int]]:
+        """Build deterministic unseen official `test/` batches for a category."""
+        cat = self.registry.validate_category(category)
+        test_root = self.settings.mvtec_root / cat / "test"
+        if not test_root.is_dir():
+            return {}
+
+        good_dir = test_root / "good"
+        good_files: list[tuple[str, Path]] = []
+        if good_dir.is_dir():
+            good_files = [
+                ("good", p)
+                for p in sorted(good_dir.iterdir())
+                if p.is_file() and p.suffix.lower() in IMAGE_EXTENSIONS
+            ]
+
+        defect_dirs = sorted(
+            [p for p in test_root.iterdir() if p.is_dir() and p.name != "good"],
+            key=lambda p: p.name,
+        )
+        buckets: list[list[tuple[str, Path]]] = []
+        for d_dir in defect_dirs:
+            d_files = [
+                (d_dir.name, p)
+                for p in sorted(d_dir.iterdir())
+                if p.is_file() and p.suffix.lower() in IMAGE_EXTENSIONS
+            ]
+            if d_files:
+                buckets.append(d_files)
+
+        # Round-robin interleave across defect types for maximum diversity
+        interleaved_defects: list[tuple[str, Path]] = []
+        max_len = max((len(b) for b in buckets), default=0)
+        for idx in range(max_len):
+            for b in buckets:
+                if idx < len(b):
+                    interleaved_defects.append(b[idx])
+
+        specs: list[tuple[BatchPresetId, str, str, int, int]] = [
+            (
+                "balanced_shift",
+                "Balanced Production Shift",
+                "Realistic 50/50 mix of normal parts and diverse unseen defect types.",
+                4,
+                4,
+            ),
+            (
+                "defect_stress",
+                "Multi-Defect Stress Batch",
+                "High-defect batch sampling every defect type to verify recall & localization.",
+                2,
+                8,
+            ),
+            (
+                "clean_line",
+                "High-Yield Clean Line",
+                "Mostly normal parts with occasional defects to verify low false-reject rate.",
+                6,
+                2,
+            ),
+        ]
+
+        presets: dict[BatchPresetId, tuple[str, str, list[tuple[str, Path]], int, int]] = {}
+        for pid, title, desc, n_good, n_anom in specs:
+            chosen_good = good_files[:n_good]
+            chosen_anom = interleaved_defects[:n_anom]
+            combined = chosen_good + chosen_anom
+            if combined:
+                presets[pid] = (title, desc, combined, len(chosen_good), len(chosen_anom))
+        return presets
+
+    def list_batch_presets(self, category: str) -> BatchPresetsResponse:
+        cat = self.registry.validate_category(category)
+        presets_map = self._collect_preset_files(cat)
+        if not presets_map:
+            return BatchPresetsResponse(category=cat, mvtec_available=False, presets=[])
+
+        infos: list[BatchPresetInfo] = []
+        for pid, (title, desc, items, n_good, n_anom) in presets_map.items():
+            # Pick up to 4 preview thumbnails (2 normal + 2 defective when possible)
+            preview_paths = [p for _, p in items[:2]] + [p for _, p in items[-2:]]
+            seen: set[Path] = set()
+            thumbs: list[str] = []
+            for p in preview_paths:
+                if p not in seen and len(thumbs) < 4:
+                    seen.add(p)
+                    thumbs.append(make_thumbnail_data_uri(p, max_side=96))
+            infos.append(
+                BatchPresetInfo(
+                    preset_id=pid,
+                    title=title,
+                    description=desc,
+                    total_count=len(items),
+                    normal_count=n_good,
+                    anomalous_count=n_anom,
+                    thumbnails=thumbs,
+                )
+            )
+        return BatchPresetsResponse(category=cat, mvtec_available=True, presets=infos)
+
+    def predict_preset_batch(
+        self,
+        category: str,
+        model_name: str,
+        preset_id: BatchPresetId = "balanced_shift",
+        colormap: str = "turbo",
+        overlay_alpha: float = 0.48,
+        draw_boxes: bool = True,
+        include_ground_truth: bool = True,
+    ) -> BatchResponse:
+        spec = self.registry.validate_model_name(model_name)
+        cat = self.registry.validate_category(category)
+        cmap = validate_colormap(colormap)
+
+        presets_map = self._collect_preset_files(cat)
+        if not presets_map or preset_id not in presets_map:
+            raise SampleNotFoundError(
+                f"Preset test batch '{preset_id}' is not available for category '{cat}' "
+                f"(check local MVTEC_ROOT)."
+            )
+
+        # Ensure checkpoint exists upfront (raises 503 if missing)
+        _ = self.registry.get_detector(spec.name, cat)
+
+        _, _, sample_files, _, _ = presets_map[preset_id]
+        items: list[BatchItemResult] = []
+        passed = 0
+        rejected = 0
+        total_ms = 0.0
+
+        for idx, (defect_type, img_path) in enumerate(sample_files):
+            with Image.open(img_path) as raw:
+                raw.load()
+                pil_rgb = raw.convert("RGB")
+
+            gt_info: tuple[str, Path | None] | None = None
+            if include_ground_truth:
+                gt_info = (defect_type, self._find_gt_mask(cat, defect_type, img_path))
+
+            fname = f"{defect_type}/{img_path.name}"
+            pred = self._run_detector_on_pil(
+                pil_rgb=pil_rgb,
+                model_name=spec.name,
+                category=cat,
+                filename=fname,
+                colormap=cmap,
+                overlay_alpha=overlay_alpha,
+                draw_boxes=draw_boxes,
+                gt_info=gt_info,
+            )
+            if pred.status == "Normal":
+                passed += 1
+            else:
+                rejected += 1
+            total_ms += pred.inference_time_ms
+            items.append(
+                BatchItemResult(
+                    index=idx,
+                    filename=fname,
+                    status=pred.status,
+                    anomaly_score=pred.anomaly_score,
+                    image_threshold=pred.image_threshold,
+                    score_ratio=pred.score_ratio,
+                    defect_area_percent=pred.defect_area_percent,
+                    inference_time_ms=pred.inference_time_ms,
+                    num_defect_regions=len(pred.bounding_boxes),
+                    error=None,
+                    prediction=pred,
+                )
+            )
+
+        valid_count = passed + rejected
+        pass_rate = round((passed / float(valid_count)) * 100.0, 2) if valid_count > 0 else 0.0
+
+        return BatchResponse(
+            model_name=spec.name,
+            model_display_name=spec.display_name,
+            category=cat,
+            total=len(sample_files),
+            passed=passed,
+            rejected=rejected,
+            failed=0,
+            pass_rate_percent=pass_rate,
+            total_inference_time_ms=round(total_ms, 2),
+            items=items,
         )

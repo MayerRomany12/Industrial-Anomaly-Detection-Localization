@@ -141,8 +141,10 @@ npm run build
 | `POST` | `/api/predict/compare` | Multi-model comparison on a single uploaded image |
 | `POST` | `/api/predict/batch` | Multi-file batch QA inspection with Pass/Reject summary |
 | `GET` | `/api/samples?category=...` | List unseen official MVTec test samples with compact thumbnails |
+| `GET` | `/api/samples/presets?category=...` | List ready-made official MVTec test batches (`balanced_shift`, `defect_stress`, `clean_line`) |
 | `POST` | `/api/samples/predict` | Run inference on a demo test sample with optional live Ground Truth IoU/Dice |
 | `POST` | `/api/samples/compare` | Multi-model comparison on a demo test sample |
+| `POST` | `/api/samples/batch` | Run a preset unseen official test batch without uploading files |
 | `GET` | `/api/evaluation/summary` | Task 5 macro summary, 60-row per-category metrics, winners, confusion counts, and Factory Advisor |
 | `GET` | `/api/evaluation/assets` | Lists Task 5 charts & comparison visuals served under `/static/evaluation/` |
 

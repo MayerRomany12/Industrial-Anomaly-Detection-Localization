@@ -21,7 +21,20 @@ import plotly.graph_objects as go
 import requests
 import streamlit as st
 
-DEFAULT_API_URL = os.environ.get("API_BASE_URL", "http://127.0.0.1:8000").rstrip("/")
+def _resolve_default_api_url() -> str:
+    env_url = os.environ.get("API_BASE_URL", "").strip()
+    if env_url:
+        return env_url.rstrip("/")
+    try:
+        sec_url = str(st.secrets.get("API_BASE_URL", "")).strip()
+        if sec_url:
+            return sec_url.rstrip("/")
+    except Exception:
+        pass
+    return "http://127.0.0.1:8000"
+
+
+DEFAULT_API_URL = _resolve_default_api_url()
 
 st.set_page_config(
     page_title="Qualora · Industrial Optical QC",
@@ -603,7 +616,7 @@ with tab_inspect:
 # ===========================================================================
 with tab_batch:
     st.markdown("#### Batch Factory-Line Inspection")
-    st.caption("Upload multiple product images from the same category to run automated Pass/Reject QA and export a report.")
+    st.caption("Run ready-made official MVTec test batches in one click, or upload your own images.")
 
     b_c1, b_c2, b_c3 = st.columns([1, 1, 1])
     with b_c1:
@@ -624,33 +637,83 @@ with tab_batch:
     with b_c3:
         batch_cmap = st.selectbox("Colormap", ["turbo", "jet", "inferno", "magma"], key="batch_cmap")
 
-    batch_files = st.file_uploader(
-        "Upload multiple product images (up to 32)",
-        type=["png", "jpg", "jpeg", "bmp", "tif", "tiff", "webp"],
-        accept_multiple_files=True,
-        key="batch_uploader",
+    batch_mode = st.radio(
+        "Batch Source",
+        options=["Ready Test Batches", "Upload Files"],
+        horizontal=True,
+        key="batch_mode_radio",
     )
 
-    if st.button("Run Batch QA", type="primary", disabled=not batch_files):
-        with st.spinner(f"Inspecting {len(batch_files)} images..."):
-            multipart = [
-                ("files", (f.name, f.getvalue(), f.type or "application/octet-stream"))
-                for f in batch_files
-            ]
-            try:
-                resp = requests.post(
-                    api_url("/api/predict/batch"),
-                    files=multipart,
-                    data={"model": batch_model, "category": batch_cat, "colormap": batch_cmap},
-                    timeout=180,
-                )
-                if resp.status_code == 200:
-                    st.session_state["last_batch"] = resp.json()
-                    st.session_state["last_batch_error"] = None
-                else:
-                    st.session_state["last_batch_error"] = f"HTTP {resp.status_code}: {_extract_error(resp)}"
-            except requests.RequestException as exc:
-                st.session_state["last_batch_error"] = f"Request failed: {exc}"
+    if batch_mode == "Ready Test Batches":
+        presets_resp, presets_err = fetch_json(api_url(f"/api/samples/presets?category={batch_cat}"))
+        presets_list = (presets_resp or {}).get("presets", [])
+        if presets_err or not presets_list:
+            st.info("No local MVTec test batches available on backend. Switch to Upload Files.")
+        else:
+            preset_by_id = {p["preset_id"]: p for p in presets_list}
+            chosen_preset_id = st.selectbox(
+                "Select Official Unseen Test Batch",
+                options=list(preset_by_id.keys()),
+                format_func=lambda pid: (
+                    f"{preset_by_id[pid]['title']} — {preset_by_id[pid]['total_count']} parts "
+                    f"({preset_by_id[pid]['normal_count']} Normal · {preset_by_id[pid]['anomalous_count']} Defect)"
+                ),
+                key="batch_preset_select",
+            )
+            st.caption(preset_by_id[chosen_preset_id]["description"])
+            if st.button("Run Preset Test Batch", type="primary"):
+                with st.spinner("Running preset test batch..."):
+                    try:
+                        resp = requests.post(
+                            api_url("/api/samples/batch"),
+                            json={
+                                "category": batch_cat,
+                                "model": batch_model,
+                                "preset_id": chosen_preset_id,
+                                "colormap": batch_cmap,
+                                "include_ground_truth": True,
+                            },
+                            timeout=180,
+                        )
+                        if resp.status_code == 200:
+                            st.session_state["last_batch"] = resp.json()
+                            st.session_state["last_batch_error"] = None
+                        else:
+                            st.session_state["last_batch_error"] = (
+                                f"HTTP {resp.status_code}: {_extract_error(resp)}"
+                            )
+                    except requests.RequestException as exc:
+                        st.session_state["last_batch_error"] = f"Request failed: {exc}"
+    else:
+        batch_files = st.file_uploader(
+            "Upload multiple product images (up to 32)",
+            type=["png", "jpg", "jpeg", "bmp", "tif", "tiff", "webp"],
+            accept_multiple_files=True,
+            key="batch_uploader",
+        )
+
+        if st.button("Run Batch QA", type="primary", disabled=not batch_files):
+            with st.spinner(f"Inspecting {len(batch_files)} images..."):
+                multipart = [
+                    ("files", (f.name, f.getvalue(), f.type or "application/octet-stream"))
+                    for f in batch_files
+                ]
+                try:
+                    resp = requests.post(
+                        api_url("/api/predict/batch"),
+                        files=multipart,
+                        data={"model": batch_model, "category": batch_cat, "colormap": batch_cmap},
+                        timeout=180,
+                    )
+                    if resp.status_code == 200:
+                        st.session_state["last_batch"] = resp.json()
+                        st.session_state["last_batch_error"] = None
+                    else:
+                        st.session_state["last_batch_error"] = (
+                            f"HTTP {resp.status_code}: {_extract_error(resp)}"
+                        )
+                except requests.RequestException as exc:
+                    st.session_state["last_batch_error"] = f"Request failed: {exc}"
 
     if st.session_state.get("last_batch_error"):
         st.error(st.session_state["last_batch_error"])

@@ -160,6 +160,25 @@ class SamplesResponse(BaseModel):
     samples: list[SampleItem]
 
 
+BatchPresetId = Literal["balanced_shift", "defect_stress", "clean_line"]
+
+
+class BatchPresetInfo(BaseModel):
+    preset_id: BatchPresetId
+    title: str
+    description: str
+    total_count: int
+    normal_count: int
+    anomalous_count: int
+    thumbnails: list[str] = Field(default_factory=list)
+
+
+class BatchPresetsResponse(BaseModel):
+    category: str
+    mvtec_available: bool
+    presets: list[BatchPresetInfo] = Field(default_factory=list)
+
+
 class AdvisorRecommendation(BaseModel):
     use_case: str
     recommended_model: str

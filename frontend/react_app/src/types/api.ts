@@ -151,6 +151,24 @@ export interface SamplesResponse {
   samples: SampleItem[]
 }
 
+export type BatchPresetId = 'balanced_shift' | 'defect_stress' | 'clean_line'
+
+export interface BatchPresetInfo {
+  preset_id: BatchPresetId
+  title: string
+  description: string
+  total_count: number
+  normal_count: number
+  anomalous_count: number
+  thumbnails: string[]
+}
+
+export interface BatchPresetsResponse {
+  category: string
+  mvtec_available: boolean
+  presets: BatchPresetInfo[]
+}
+
 export interface AdvisorRecommendation {
   use_case: string
   recommended_model: string

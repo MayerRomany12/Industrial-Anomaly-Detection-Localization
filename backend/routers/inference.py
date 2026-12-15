@@ -6,6 +6,8 @@ from fastapi import APIRouter, File, Form, HTTPException, Query, Request, Upload
 from pydantic import BaseModel, Field
 
 from backend.schemas import (
+    BatchPresetId,
+    BatchPresetsResponse,
     BatchResponse,
     CategoriesResponse,
     ColormapName,
@@ -41,6 +43,16 @@ class SamplePredictRequest(BaseModel):
 class SampleCompareRequest(BaseModel):
     sample_id: str
     models: list[str] | None = None
+    colormap: ColormapName = "turbo"
+    overlay_alpha: float = Field(default=0.48, ge=0.0, le=1.0)
+    draw_boxes: bool = True
+    include_ground_truth: bool = True
+
+
+class SampleBatchRequest(BaseModel):
+    category: str
+    model: str
+    preset_id: BatchPresetId = "balanced_shift"
     colormap: ColormapName = "turbo"
     overlay_alpha: float = Field(default=0.48, ge=0.0, le=1.0)
     draw_boxes: bool = True
@@ -208,6 +220,35 @@ def compare_sample(request: Request, body: SampleCompareRequest) -> CompareRespo
         return service.compare_sample(
             sample_id=body.sample_id,
             model_names=body.models,
+            colormap=body.colormap,
+            overlay_alpha=body.overlay_alpha,
+            draw_boxes=body.draw_boxes,
+            include_ground_truth=body.include_ground_truth,
+        )
+    except Exception as exc:
+        raise _translate_error(exc) from exc
+
+
+@router.get("/samples/presets", response_model=BatchPresetsResponse)
+def list_batch_presets(
+    request: Request,
+    category: str = Query(..., description="MVTec AD category name"),
+) -> BatchPresetsResponse:
+    service = _get_inference(request)
+    try:
+        return service.list_batch_presets(category=category)
+    except Exception as exc:
+        raise _translate_error(exc) from exc
+
+
+@router.post("/samples/batch", response_model=BatchResponse)
+def predict_preset_batch(request: Request, body: SampleBatchRequest) -> BatchResponse:
+    service = _get_inference(request)
+    try:
+        return service.predict_preset_batch(
+            category=body.category,
+            model_name=body.model,
+            preset_id=body.preset_id,
             colormap=body.colormap,
             overlay_alpha=body.overlay_alpha,
             draw_boxes=body.draw_boxes,

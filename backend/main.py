@@ -32,6 +32,7 @@ def create_app(settings: BackendSettings | None = None) -> FastAPI:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=cfg.cors_origins,
+        allow_origin_regex=r"https?://.*\.(vercel\.app|streamlit\.app|hf\.space|ngrok-free\.app|trycloudflare\.com)",
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],

@@ -1,4 +1,6 @@
 import type {
+  BatchPresetId,
+  BatchPresetsResponse,
   BatchResponse,
   CategoriesResponse,
   ColormapName,
@@ -59,6 +61,36 @@ export async function fetchCategories(): Promise<CategoriesResponse> {
 export async function fetchSamples(category: string, maxPerDefect = 2): Promise<SamplesResponse> {
   const qs = new URLSearchParams({ category, max_per_defect: String(maxPerDefect) })
   return handleResponse(await fetch(`${API_BASE_URL}/api/samples?${qs.toString()}`))
+}
+
+export async function fetchBatchPresets(category: string): Promise<BatchPresetsResponse> {
+  const qs = new URLSearchParams({ category })
+  return handleResponse(await fetch(`${API_BASE_URL}/api/samples/presets?${qs.toString()}`))
+}
+
+export async function predictPresetBatch(params: {
+  category: string
+  model: string
+  presetId: BatchPresetId
+  colormap: ColormapName
+  overlayAlpha: number
+  drawBoxes: boolean
+}): Promise<BatchResponse> {
+  return handleResponse(
+    await fetch(`${API_BASE_URL}/api/samples/batch`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        category: params.category,
+        model: params.model,
+        preset_id: params.presetId,
+        colormap: params.colormap,
+        overlay_alpha: params.overlayAlpha,
+        draw_boxes: params.drawBoxes,
+        include_ground_truth: true,
+      }),
+    }),
+  )
 }
 
 export async function predictUpload(params: {
