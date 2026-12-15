@@ -1,6 +1,6 @@
 # Evaluation & Comparison Summary
 
-Autoencoder, PaDiM and PatchCore (the three required models) plus EfficientAD-M (optional extension), evaluated on all 15 MVTec AD categories with one shared pipeline. All numbers below come from `report/tables/*.csv` produced by `scripts/evaluate_models.py` and `scripts/make_report.py`.
+Autoencoder, PaDiM and PatchCore (the three required models) plus EfficientAD-M (optional extension), evaluated on all 15 MVTec AD categories with one shared pipeline. All numbers below come from `results/evaluation/tables/*.csv` produced by `scripts/evaluate_models.py` and `scripts/make_report.py`.
 
 ## 1. Protocol
 
@@ -97,4 +97,4 @@ Pixel F1 does **not** follow the same order as the AUROCs: among the required mo
 
 - Code: `src/evaluation/metrics.py`, `scripts/evaluate_models.py`, `scripts/make_report.py`, `notebooks/06_evaluation_and_comparison.ipynb`.
 - Results: `<model>/per_image/*.csv`, `<model>/category_json/*.json`, `<model>/run_info.json` (hardware, protocol).
-- Report: `report/tables/` (per-category and macro tables, pivots, confusion matrices, failure cases, per-defect recall), `report/charts/` (macro summary, per-category bars, accuracy versus latency, heatmaps, confusion matrices) and `report/visuals/` (original, ground truth, anomaly map and overlay for 3 samples per category and all four models, plus failure cases per model).
+- Report: `results/evaluation/tables/` (per-category and macro tables, pivots, confusion matrices, failure cases, per-defect recall), `results/evaluation/charts/` (macro summary, per-category bars, accuracy versus latency, heatmaps, confusion matrices) and `results/evaluation/visuals/` (original, ground truth, anomaly map and overlay for 3 samples per category and all four models, plus failure cases per model).

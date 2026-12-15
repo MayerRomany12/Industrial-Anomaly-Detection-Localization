@@ -39,33 +39,40 @@ Industrial-Anomaly-Detection-Localization/
 ├── README.md
 ├── requirements.txt                    # Portable dependencies (install PyTorch per-platform first)
 ├── docs/
-│   ├── data_pipeline.md                # Shared Dataset/DataLoader API & batch dictionary schema
-│   ├── model_interface.md              # PredictionResult, ThresholdConfig, PreprocessingConfig & evaluation rules
-│   ├── dataset_summary.md              # Verified statistics across all 15 MVTec AD categories
-│   └── dataset_stats.json              # Machine-readable dataset statistics
+│   ├── data_pipeline.md                    # Shared Dataset/DataLoader API & batch dictionary schema
+│   ├── model_interface.md                  # PredictionResult, ThresholdConfig, PreprocessingConfig & evaluation rules
+│   ├── dataset_summary.md                  # Verified statistics across all 15 MVTec AD categories
+│   ├── dataset_stats.json                  # Machine-readable dataset statistics
+│   └── Evaluation_Comparison_Summary.md    # Final 4-model evaluation & comparison summary (Task 5)
 ├── notebooks/
 │   ├── 01_dataset_and_data_pipeline.ipynb  # Phase 1: verification, EDA, visuals & batch tests
 │   ├── 02_autoencoder_training.ipynb       # Autoencoder: training, histories, metrics & overlays
 │   ├── 03_padim_training.ipynb             # PaDiM: fitting, reload check, metrics & overlays
 │   ├── 04_patchcore_training.ipynb         # PatchCore: memory bank, ablations, metrics & overlays
-│   └── 05_efficientad_training.ipynb       # EfficientAD-M (Optional): training, metrics & overlays
+│   ├── 05_efficientad_training.ipynb       # EfficientAD-M (Optional): training, metrics & overlays
+│   └── 06_evaluation_and_comparison.ipynb  # Unified 4-model evaluation, charts & failure analysis
 ├── results/
 │   ├── autoencoder/                        # ConvAutoencoder metrics, histories & sample overlays
 │   ├── efficientad/                        # EfficientAD-M metrics, histories & sample overlays
 │   ├── padim/                              # PaDiM metrics, reload parity check & sample overlays
-│   └── patchcore/                          # PatchCore metrics, post-hoc ablations & sample overlays
+│   ├── patchcore/                          # PatchCore metrics, post-hoc ablations & sample overlays
+│   └── evaluation/                         # Unified comparison tables, charts, visuals & auto-summary
 ├── scripts/
 │   ├── verify_dataset.py                   # Read-only integrity gate (verify+load, bidirectional masks)
 │   ├── train_autoencoder.py                # CLI to train, calibrate, reload-verify & evaluate Autoencoder
 │   ├── train_padim.py                      # CLI to fit, calibrate, reload-verify & evaluate PaDiM
 │   ├── train_patchcore.py                  # CLI to build, calibrate, reload-verify & evaluate PatchCore
-│   └── train_efficientad.py                # CLI to train, calibrate, reload-verify & evaluate EfficientAD-M
+│   ├── train_efficientad.py                # CLI to train, calibrate, reload-verify & evaluate EfficientAD-M
+│   ├── evaluate_models.py                  # Unified 4-model evaluator on the official MVTec AD test split
+│   └── make_report.py                      # Generates comparison tables, charts, visuals & summary
 ├── src/
 │   ├── data/
 │   │   ├── constants.py                    # 15 categories, ImageNet stats, supported extensions, MVTEC_ROOT helper
 │   │   ├── transforms.py                   # GeometricConfig, separated image/mask transforms, align_anomaly_map
 │   │   ├── mvtec.py                        # MVTecDataset & single-pass split_train_val_records
 │   │   └── dataloaders.py                  # create_dataloaders & resolution-safe mvtec_collate_fn
+│   ├── evaluation/
+│   │   └── metrics.py                      # Shared image/pixel AUROC (131k-bin streaming) & threshold metrics
 │   └── models/
 │       ├── base.py                         # PredictionResult, PreprocessingConfig, ThresholdConfig, ModelConfig
 │       ├── autoencoder/                    # ConvAutoencoder package, trainer, detector & README
@@ -175,6 +182,7 @@ For complete documentation, see:
 - [`src/models/padim/README.md`](src/models/padim/README.md) (PaDiM settings, layers, dimensionality & 15-category results)
 - [`src/models/patchcore/README.md`](src/models/patchcore/README.md) (PatchCore memory bank, coreset, post-hoc ablations & 15-category results)
 - [`src/models/efficientad/README.md`](src/models/efficientad/README.md) (EfficientAD-M architecture, official weights & 15-category results)
+- [`docs/Evaluation_Comparison_Summary.md`](docs/Evaluation_Comparison_Summary.md) (Unified 4-model comparison, trade-offs, failure analysis & tables/charts under `results/evaluation/`)
 
 ### Quickstart: Reloading Any Model for Inference
 
@@ -232,7 +240,7 @@ Each member works on their own feature branch and owns **both** a reusable Pytho
 | **Sedeq** (Done — PaDiM) | `feature/padim` | `src/models/padim/` | `notebooks/03_padim_training.ipynb` |
 | **Menna** (Done — PatchCore) | `feature/patchcore` | `src/models/patchcore/` | `notebooks/04_patchcore_training.ipynb` |
 | **Mayer** (Done — EfficientAD-M, Optional) | `feature/efficientad` | `src/models/efficientad/` | `notebooks/05_efficientad_training.ipynb` |
-| **Areej** (Evaluation) | `feature/evaluation` | `src/evaluation/` | `notebooks/06_evaluation_and_comparison.ipynb` |
+| **Areej** (Done — Evaluation) | `feature/evaluation` | `src/evaluation/` | `notebooks/06_evaluation_and_comparison.ipynb` |
 
 > **Why keep model classes in `src/models/<model>/` in addition to your Notebook?**
 > Notebooks are great for training, visual inspection, and project submission, but **Evaluation (Areej)** and the **FastAPI Backend (Mayer)** cannot `import` directly from `.ipynb` files. Put your model architecture, checkpoint reloader, and standardized `predict() -> PredictionResult` inside `src/models/<model>/`, then call it from your training notebook!
