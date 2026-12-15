@@ -35,15 +35,26 @@ Final Project Presentation  ──  Magy
 
 ```text
 Industrial-Anomaly-Detection-Localization/
-├── .gitignore                          # Excludes dataset dirs, checkpoints/artifacts, .venv/
+├── .gitignore                          # Excludes dataset dirs, checkpoints/artifacts, node_modules, .venv/
 ├── README.md
-├── requirements.txt                    # Portable dependencies (install PyTorch per-platform first)
+├── requirements.txt                    # Portable ML core dependencies (install PyTorch per-platform first)
+├── requirements-app.txt                # Backend (FastAPI/Uvicorn) + Streamlit QA UI dependencies
+├── backend/                            # Unified FastAPI inference, batch QA & Task 5 benchmark server
+│   ├── main.py                             # FastAPI app factory, CORS, /api/health & static evaluation mount
+│   ├── config.py                           # Env-configurable paths (ARTIFACTS_ROOT, MVTEC_ROOT, device, LRU cache)
+│   ├── schemas.py                          # Pydantic v2 response models
+│   ├── routers/                            # /api/predict*, /api/samples*, /api/models, /api/categories, /api/evaluation/*
+│   └── services/                           # ModelRegistry (LRU VRAM-safe), aligned visualization, inference & evaluation
+├── frontend/
+│   ├── streamlit_app/                      # Clean light-mode Streamlit QA client (pure HTTP -> FastAPI)
+│   └── react_app/                          # Clean light-mode React + Vite + TypeScript Web App (pure HTTP -> FastAPI)
 ├── docs/
 │   ├── data_pipeline.md                    # Shared Dataset/DataLoader API & batch dictionary schema
 │   ├── model_interface.md                  # PredictionResult, ThresholdConfig, PreprocessingConfig & evaluation rules
 │   ├── dataset_summary.md                  # Verified statistics across all 15 MVTec AD categories
 │   ├── dataset_stats.json                  # Machine-readable dataset statistics
-│   └── Evaluation_Comparison_Summary.md    # Final 4-model evaluation & comparison summary (Task 5)
+│   ├── Evaluation_Comparison_Summary.md    # Final 4-model evaluation & comparison summary (Task 5)
+│   └── app_setup.md                        # Setup, env vars, API reference & launch guide for FastAPI, Streamlit & React
 ├── notebooks/
 │   ├── 01_dataset_and_data_pipeline.ipynb  # Phase 1: verification, EDA, visuals & batch tests
 │   ├── 02_autoencoder_training.ipynb       # Autoencoder: training, histories, metrics & overlays
@@ -86,7 +97,8 @@ Industrial-Anomaly-Detection-Localization/
     ├── test_padim.py                       # PaDiM feature extraction, Gaussian/Mahalanobis & reload tests
     ├── test_patchcore.py                   # PatchCore feature, coreset, NN & reload unit tests
     ├── test_patchcore_mvtec.py             # Real local MVTec AD PatchCore integration tests
-    └── test_efficientad.py                 # EfficientAD-M architecture & reload parity unit tests
+    ├── test_efficientad.py                 # EfficientAD-M architecture & reload parity unit tests
+    └── test_backend_api.py                 # FastAPI end-to-end tests (all 4 models + live EfficientAD-M + errors)
 ```
 
 ---
@@ -183,6 +195,7 @@ For complete documentation, see:
 - [`src/models/patchcore/README.md`](src/models/patchcore/README.md) (PatchCore memory bank, coreset, post-hoc ablations & 15-category results)
 - [`src/models/efficientad/README.md`](src/models/efficientad/README.md) (EfficientAD-M architecture, official weights & 15-category results)
 - [`docs/Evaluation_Comparison_Summary.md`](docs/Evaluation_Comparison_Summary.md) (Unified 4-model comparison, trade-offs, failure analysis & tables/charts under `results/evaluation/`)
+- [`docs/app_setup.md`](docs/app_setup.md) (FastAPI backend, Streamlit QA app & React + Vite + TypeScript web app setup and API guide)
 
 ### Quickstart: Reloading Any Model for Inference
 
@@ -241,6 +254,7 @@ Each member works on their own feature branch and owns **both** a reusable Pytho
 | **Menna** (Done — PatchCore) | `feature/patchcore` | `src/models/patchcore/` | `notebooks/04_patchcore_training.ipynb` |
 | **Mayer** (Done — EfficientAD-M, Optional) | `feature/efficientad` | `src/models/efficientad/` | `notebooks/05_efficientad_training.ipynb` |
 | **Areej** (Done — Evaluation) | `feature/evaluation` | `src/evaluation/` | `notebooks/06_evaluation_and_comparison.ipynb` |
+| **Mayer** (Done — Backend & Frontends) | `feature/backend-frontend` | `backend/` + `frontend/streamlit_app/` + `frontend/react_app/` | `docs/app_setup.md` |
 
 > **Why keep model classes in `src/models/<model>/` in addition to your Notebook?**
 > Notebooks are great for training, visual inspection, and project submission, but **Evaluation (Areej)** and the **FastAPI Backend (Mayer)** cannot `import` directly from `.ipynb` files. Put your model architecture, checkpoint reloader, and standardized `predict() -> PredictionResult` inside `src/models/<model>/`, then call it from your training notebook!
