@@ -69,6 +69,12 @@ class BackendSettings:
     max_batch_files: int = field(
         default_factory=lambda: int(os.environ.get("MAX_BATCH_FILES", "32"))
     )
+    hf_assets_repo: str | None = field(
+        default_factory=lambda: (os.environ.get("HF_ASSETS_REPO", "").strip() or None)
+    )
+    hf_token: str | None = field(
+        default_factory=lambda: (os.environ.get("HF_TOKEN", "").strip() or None)
+    )
     cors_origins: list[str] = field(default_factory=_resolve_cors_origins)
 
 

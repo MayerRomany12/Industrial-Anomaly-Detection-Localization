@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import gc
+import shutil
 import threading
+import time
 from collections import OrderedDict
 from dataclasses import dataclass
 from pathlib import Path
@@ -119,6 +121,26 @@ class ModelRegistry:
         self.settings = settings
         self._lock = threading.RLock()
         self._cache: OrderedDict[tuple[str, str, str], BaseAnomalyDetector] = OrderedDict()
+        self._remote_files: set[str] = set()
+        self._remote_checked_at: float = 0.0
+
+    def _get_hf_remote_files(self) -> set[str]:
+        repo_id = self.settings.hf_assets_repo
+        if not repo_id:
+            return set()
+        now = time.monotonic()
+        if self._remote_checked_at > 0 and (now - self._remote_checked_at) < 60.0:
+            return self._remote_files
+        try:
+            from huggingface_hub import HfApi
+
+            api = HfApi(token=self.settings.hf_token)
+            files = set(api.list_repo_files(repo_id=repo_id, repo_type="dataset"))
+            self._remote_files = files
+            self._remote_checked_at = now
+        except Exception:
+            self._remote_checked_at = now
+        return self._remote_files
 
     @property
     def loaded_count(self) -> int:
@@ -145,11 +167,47 @@ class ModelRegistry:
     def artifact_dir_for(self, model_name: str, category: str) -> Path:
         return self.settings.artifacts_root / model_name / category
 
+    def _is_local_artifact_present(self, spec: ModelSpec, cat: str) -> bool:
+        art_dir = self.artifact_dir_for(spec.name, cat)
+        return (art_dir / "config.json").is_file() and (art_dir / spec.artifact_file).is_file()
+
     def is_artifact_available(self, model_name: str, category: str) -> bool:
         spec = self.validate_model_name(model_name)
         cat = self.validate_category(category)
+        if self._is_local_artifact_present(spec, cat):
+            return True
+        if self.settings.hf_assets_repo:
+            remote = self._get_hf_remote_files()
+            cfg_rel = f"artifacts/{spec.name}/{cat}/config.json"
+            wt_rel = f"artifacts/{spec.name}/{cat}/{spec.artifact_file}"
+            return cfg_rel in remote and wt_rel in remote
+        return False
+
+    def _ensure_local_artifact(self, spec: ModelSpec, cat: str) -> Path:
         art_dir = self.artifact_dir_for(spec.name, cat)
-        return (art_dir / "config.json").is_file() and (art_dir / spec.artifact_file).is_file()
+        if self._is_local_artifact_present(spec, cat):
+            return art_dir
+        if self.settings.hf_assets_repo:
+            try:
+                from huggingface_hub import hf_hub_download
+
+                art_dir.mkdir(parents=True, exist_ok=True)
+                for fname in ("config.json", spec.artifact_file):
+                    cached_path = hf_hub_download(
+                        repo_id=self.settings.hf_assets_repo,
+                        repo_type="dataset",
+                        filename=f"artifacts/{spec.name}/{cat}/{fname}",
+                        token=self.settings.hf_token,
+                    )
+                    target = art_dir / fname
+                    if not target.is_file():
+                        shutil.copy2(cached_path, target)
+            except Exception as exc:
+                raise ArtifactNotFoundError(
+                    f"Failed to download '{spec.name}/{cat}' from HF repo "
+                    f"'{self.settings.hf_assets_repo}': {exc}"
+                ) from exc
+        return art_dir
 
     def list_models(self) -> list[ModelInfo]:
         infos: list[ModelInfo] = []
@@ -209,9 +267,9 @@ class ModelRegistry:
         """Load or retrieve a cached detector for `(model_name, category)`."""
         spec = self.validate_model_name(model_name)
         cat = self.validate_category(category)
-        art_dir = self.artifact_dir_for(spec.name, cat)
+        art_dir = self._ensure_local_artifact(spec, cat)
 
-        if not self.is_artifact_available(spec.name, cat):
+        if not self._is_local_artifact_present(spec, cat):
             raise ArtifactNotFoundError(
                 f"Model artifacts for '{spec.display_name}' ({spec.name}) on category '{cat}' "
                 f"were not found in '{art_dir}'. Place 'config.json' and '{spec.artifact_file}' "

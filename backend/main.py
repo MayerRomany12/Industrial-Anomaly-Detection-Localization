@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import shutil
+import threading
+from pathlib import Path
+
 import torch
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -56,6 +60,28 @@ def create_app(settings: BackendSettings | None = None) -> FastAPI:
             StaticFiles(directory=str(cfg.eval_results_dir)),
             name="evaluation_static",
         )
+
+    if cfg.hf_assets_repo and not cfg.mvtec_root.is_dir():
+        def _sync_demo_mvtec() -> None:
+            try:
+                from huggingface_hub import snapshot_download
+
+                dl_root = Path(
+                    snapshot_download(
+                        repo_id=cfg.hf_assets_repo,  # type: ignore[arg-type]
+                        repo_type="dataset",
+                        allow_patterns=["demo_mvtec/**"],
+                        token=cfg.hf_token,
+                    )
+                )
+                src_demo = dl_root / "demo_mvtec"
+                if src_demo.is_dir() and not cfg.mvtec_root.is_dir():
+                    cfg.mvtec_root.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copytree(src_demo, cfg.mvtec_root, dirs_exist_ok=True)
+            except Exception:
+                pass
+
+        threading.Thread(target=_sync_demo_mvtec, daemon=True).start()
 
     @app.get("/api/health", response_model=HealthResponse, tags=["system"])
     def health(request: Request) -> HealthResponse:
