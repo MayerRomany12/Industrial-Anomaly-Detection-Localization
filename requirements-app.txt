@@ -1,0 +1,12 @@
+# ==============================================================================
+# Application layer dependencies for Task 6 (FastAPI Backend + Streamlit UI)
+# Install after core requirements.txt:
+#   pip install -r requirements-app.txt
+# ==============================================================================
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+python-multipart>=0.0.12
+streamlit>=1.40.0
+requests>=2.32.0
+httpx>=0.27.0
+plotly>=5.24.0
