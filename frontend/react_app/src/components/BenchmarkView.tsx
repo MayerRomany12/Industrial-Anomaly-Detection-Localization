@@ -264,7 +264,8 @@ export function BenchmarkView({ categories, initialSummary }: BenchmarkViewProps
               />
               <YAxis domain={[0, 100]} tick={{ fontSize: 12, fill: '#94a3b8' }} unit="%" />
               <Tooltip
-                formatter={(val: number) => [`${val.toFixed(1)}%`, '']}
+                cursor={false}
+                formatter={(val: number, name: string) => [`${val.toFixed(1)}%`, name]}
                 contentStyle={{
                   backgroundColor: '#0e1626',
                   borderRadius: 12,
@@ -272,6 +273,8 @@ export function BenchmarkView({ categories, initialSummary }: BenchmarkViewProps
                   color: '#f8fafc',
                   fontSize: '0.82rem',
                 }}
+                labelStyle={{ color: '#94a3b8', fontWeight: 600 }}
+                itemStyle={{ color: '#f8fafc' }}
               />
               <Legend wrapperStyle={{ fontSize: '0.82rem', color: '#94a3b8' }} />
               {modelKeys.map((key, idx) => (
@@ -306,7 +309,8 @@ export function BenchmarkView({ categories, initialSummary }: BenchmarkViewProps
               <XAxis dataKey="metric" tick={{ fontSize: 12, fill: '#94a3b8' }} />
               <YAxis domain={[0, 100]} tick={{ fontSize: 12, fill: '#94a3b8' }} unit="%" />
               <Tooltip
-                formatter={(val: number) => [`${val.toFixed(1)}%`, '']}
+                cursor={false}
+                formatter={(val: number, name: string) => [`${val.toFixed(1)}%`, name]}
                 contentStyle={{
                   backgroundColor: '#0e1626',
                   borderRadius: 12,
@@ -314,6 +318,8 @@ export function BenchmarkView({ categories, initialSummary }: BenchmarkViewProps
                   color: '#f8fafc',
                   fontSize: '0.82rem',
                 }}
+                labelStyle={{ color: '#94a3b8', fontWeight: 600 }}
+                itemStyle={{ color: '#f8fafc' }}
               />
               <Legend wrapperStyle={{ fontSize: '0.82rem', color: '#94a3b8' }} />
               {modelKeys.map((key, idx) => (
