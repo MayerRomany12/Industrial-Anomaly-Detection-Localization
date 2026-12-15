@@ -20,6 +20,18 @@ const ENV_DEFAULT_URL = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:
 )
 
 export function getApiBaseUrl(): string {
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname
+    const port = window.location.port
+    if (
+      port === '8000' ||
+      host.endsWith('.trycloudflare.com') ||
+      host.endsWith('.lhr.life') ||
+      host.endsWith('.ngrok-free.app')
+    ) {
+      return window.location.origin
+    }
+  }
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY)
     if (saved && saved.trim()) {

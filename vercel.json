@@ -1,0 +1,10 @@
+{
+  "buildCommand": "cd frontend/react_app && npm install && npm run build",
+  "outputDirectory": "frontend/react_app/dist",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}

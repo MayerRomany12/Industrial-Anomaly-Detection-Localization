@@ -9,6 +9,7 @@ from pathlib import Path
 import torch
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from backend.config import BackendSettings, load_settings
@@ -101,6 +102,21 @@ def create_app(settings: BackendSettings | None = None) -> FastAPI:
             loaded_models_count=reg.loaded_count,
             available_models_count=avail_models,
         )
+
+    # Serve built Qualora React SPA directly at "/" when dist/ exists so opening the
+    # Cloudflare/ngrok tunnel URL directly in a browser ALSO launches the full web app!
+    react_dist = cfg.repo_root / "frontend" / "react_app" / "dist"
+    if (react_dist / "index.html").is_file():
+        if (react_dist / "assets").is_dir():
+            app.mount(
+                "/assets",
+                StaticFiles(directory=str(react_dist / "assets")),
+                name="react_assets",
+            )
+
+        @app.get("/", include_in_schema=False)
+        def serve_react_index() -> FileResponse:
+            return FileResponse(react_dist / "index.html")
 
     return app
 
