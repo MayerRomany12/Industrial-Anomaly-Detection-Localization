@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import {
   AlertTriangle,
+  Box,
   CheckCircle2,
   Download,
   Grid3X3,
@@ -21,6 +22,9 @@ import type {
   PredictionResponse,
   SampleItem,
 } from '../types/api'
+import { AnimatedNumber } from './AnimatedNumber'
+import { Anomaly3DViewer } from './Anomaly3DViewer'
+import { FactoryCell3D } from './FactoryCell3D'
 import { ScoreGauge } from './ScoreGauge'
 import { SplitImageSlider } from './SplitImageSlider'
 
@@ -34,6 +38,8 @@ interface InspectViewProps {
   onPredictionComplete: (prediction: PredictionResponse) => void
   onSelectHistory: (prediction: PredictionResponse) => void
 }
+
+type ViewportMode = 'split' | 'panels' | '3d'
 
 export function InspectView({
   models,
@@ -58,7 +64,7 @@ export function InspectView({
   const [overlayAlpha, setOverlayAlpha] = useState(0.48)
   const [drawBoxes, setDrawBoxes] = useState(true)
 
-  const [viewMode, setViewMode] = useState<'split' | 'panels'>('split')
+  const [viewMode, setViewMode] = useState<ViewportMode>('split')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -172,19 +178,21 @@ export function InspectView({
     if (!activePrediction) return
     const link = document.createElement('a')
     link.href = activePrediction.overlay_png
-    link.download = `overlay_${activePrediction.model_name}_${activePrediction.category}.png`
+    link.download = `qualora_${activePrediction.model_name}_${activePrediction.category}.png`
     link.click()
   }
 
   return (
     <div>
-      {/* Clean Top Header Strip */}
+      {/* Precision Industrial Station Header */}
       <div className="page-header">
         <div>
-          <h1 className="page-title">Vision Quality Inspection</h1>
-          <p className="page-subtitle">
-            Real-time industrial defect detection &amp; native-resolution pixel localization.
-          </p>
+          <div className="station-eyebrow">
+            <span>QUALORA AOI · BAY 04</span>
+            <span>·</span>
+            <span>OPTICAL SURFACE TELEMETRY</span>
+          </div>
+          <h1 className="page-title">Automated Optical Inspection</h1>
         </div>
 
         <div className="header-controls">
@@ -219,10 +227,10 @@ export function InspectView({
 
           <button
             type="button"
-            className="btn btn-secondary"
+            className={`btn btn-secondary ${showSettings ? 'active-mode' : ''}`}
             onClick={() => setShowSettings((prev) => !prev)}
           >
-            <SlidersHorizontal size={15} /> Settings
+            <SlidersHorizontal size={15} /> Optics
           </button>
 
           <button
@@ -231,17 +239,17 @@ export function InspectView({
             disabled={loading || !isCategoryReady}
             onClick={handlePrimaryRun}
           >
-            <Play size={15} /> {loading ? 'Scanning...' : 'Inspect'}
+            <Play size={15} /> {loading ? 'Scanning...' : 'Scan Part'}
           </button>
         </div>
       </div>
 
-      {/* Collapsible Settings Strip (hidden by default so UI stays super clean) */}
+      {/* Collapsible Optical Settings Strip */}
       {showSettings && (
         <div className="settings-bar animate-in">
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <span className="field-label" style={{ margin: 0 }}>
-              Colormap
+              Thermal Map
             </span>
             <select
               className="select-input"
@@ -257,7 +265,7 @@ export function InspectView({
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <span className="field-label" style={{ margin: 0 }}>
-              Opacity <span className="mono">{Math.round(overlayAlpha * 100)}%</span>
+              Overlay <span className="mono">{Math.round(overlayAlpha * 100)}%</span>
             </span>
             <input
               type="range"
@@ -269,12 +277,34 @@ export function InspectView({
             />
           </div>
 
-          <label style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: '0.8rem', color: 'var(--text-secondary)', cursor: 'pointer' }}>
-            <input type="checkbox" checked={drawBoxes} onChange={(e) => setDrawBoxes(e.target.checked)} />
+          <label
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 7,
+              fontSize: '0.8rem',
+              color: 'var(--text-secondary)',
+              cursor: 'pointer',
+            }}
+          >
+            <input
+              type="checkbox"
+              checked={drawBoxes}
+              onChange={(e) => setDrawBoxes(e.target.checked)}
+            />
             Defect Boxes
           </label>
 
-          <label style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: '0.8rem', color: 'var(--text-secondary)', cursor: 'pointer' }}>
+          <label
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 7,
+              fontSize: '0.8rem',
+              color: 'var(--text-secondary)',
+              cursor: 'pointer',
+            }}
+          >
             <input
               type="checkbox"
               checked={includeGroundTruth}
@@ -292,8 +322,8 @@ export function InspectView({
             <strong>{selectedModelInfo.display_name}</strong> weights for <code>{category}</code>{' '}
             are not downloaded locally yet. Place <code>config.json</code> &amp;{' '}
             <code>{selectedModelInfo.artifact_file}</code> inside{' '}
-            <code>artifacts/{model}/{category}/</code> (or switch to{' '}
-            <strong>EfficientAD-M</strong>, which is Ready on all 15 categories).
+            <code>artifacts/{model}/{category}/</code> (or switch to <strong>EfficientAD-M</strong>
+            , which is Ready across all 15 categories).
           </div>
         </div>
       )}
@@ -305,19 +335,23 @@ export function InspectView({
         </div>
       )}
 
-      {/* Clean 4-Metric KPI Strip */}
+      {/* Animated Count-Up Telemetry Strip */}
       <div className="kpi-strip">
-        <div className="kpi-tile">
-          <span className="kpi-label">Session Pass / Reject</span>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>
-            <span className="kpi-value pass">{sessionPass}</span>
+        <div className="kpi-tile stagger-1">
+          <span className="kpi-label">Line Pass / Reject</span>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
+            <span className="kpi-value pass">
+              <AnimatedNumber value={sessionPass} />
+            </span>
             <span style={{ color: 'var(--text-muted)' }}>/</span>
-            <span className="kpi-value reject">{sessionReject}</span>
+            <span className="kpi-value reject">
+              <AnimatedNumber value={sessionReject} />
+            </span>
           </div>
-          <span className="kpi-sub">Inspected this session</span>
+          <span className="kpi-sub">Active session counter</span>
         </div>
 
-        <div className="kpi-tile">
+        <div className="kpi-tile stagger-2">
           <span className="kpi-label">Anomaly Score</span>
           <span
             className={`kpi-value ${
@@ -328,44 +362,53 @@ export function InspectView({
                 : ''
             }`}
           >
-            {activePrediction ? activePrediction.anomaly_score.toFixed(4) : '—'}
+            <AnimatedNumber value={activePrediction?.anomaly_score} decimals={4} />
           </span>
           <span className="kpi-sub">
-            {activePrediction?.image_threshold !== null && activePrediction?.image_threshold !== undefined
+            {activePrediction?.image_threshold !== null &&
+            activePrediction?.image_threshold !== undefined
               ? `Threshold ${activePrediction.image_threshold.toFixed(4)}`
-              : 'Select a part to inspect'}
+              : 'Awaiting optical scan'}
           </span>
         </div>
 
-        <div className="kpi-tile">
-          <span className="kpi-label">Defect Area</span>
+        <div className="kpi-tile stagger-3">
+          <span className="kpi-label">Defect Coverage</span>
           <span className="kpi-value warn">
-            {activePrediction ? `${activePrediction.defect_area_percent.toFixed(2)}%` : '—'}
+            <AnimatedNumber
+              value={activePrediction?.defect_area_percent}
+              decimals={2}
+              suffix="%"
+            />
           </span>
           <span className="kpi-sub">
             {activePrediction
-              ? `${activePrediction.bounding_boxes.length} localized region(s)`
-              : 'Pixel-level coverage'}
+              ? `${activePrediction.bounding_boxes.length} defect zone(s) mapped`
+              : 'Pixel-level localization'}
           </span>
         </div>
 
-        <div className="kpi-tile">
-          <span className="kpi-label">Inference Latency</span>
+        <div className="kpi-tile stagger-4">
+          <span className="kpi-label">Cycle Latency</span>
           <span className="kpi-value accent">
-            {activePrediction ? `${activePrediction.inference_time_ms.toFixed(1)} ms` : '—'}
+            <AnimatedNumber
+              value={activePrediction?.inference_time_ms}
+              decimals={1}
+              suffix=" ms"
+            />
           </span>
           <span className="kpi-sub">
             {activePrediction
               ? `Native ${activePrediction.original_size[1]}×${activePrediction.original_size[0]} px`
-              : selectedModelInfo?.display_name || 'GPU Ready'}
+              : selectedModelInfo?.display_name || 'GPU Accelerated'}
           </span>
         </div>
       </div>
 
-      {/* Main 2-Column Stage + Slim Right Telemetry */}
+      {/* Main 2-Column Optical Console + 3D Digital Twin Telemetry */}
       <div className="qc-grid">
-        {/* Center Visual Inspection Stage */}
-        <section className="card">
+        {/* Left/Center: Live Optical Stage with Split / 3-Panel / 3D Surface Topology */}
+        <section className="card card-interactive">
           <div
             style={{
               display: 'flex',
@@ -376,51 +419,59 @@ export function InspectView({
               marginBottom: 14,
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
               <h2 className="card-title" style={{ margin: 0 }}>
-                Live Inspection
+                Optical Feed
               </h2>
               <span className="live-indicator">
                 <span className="live-dot" /> Live
               </span>
               {activePrediction && (
-                <span className="mono" style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
+                <span className="mono" style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
                   {activePrediction.filename}
                 </span>
               )}
             </div>
 
             {activePrediction && (
-              <div style={{ display: 'flex', gap: 8 }}>
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                 <button
                   type="button"
-                  className="btn btn-secondary"
-                  style={{ padding: '6px 11px', fontSize: '0.78rem' }}
-                  onClick={() => setViewMode((m) => (m === 'split' ? 'panels' : 'split'))}
+                  className={`btn btn-secondary ${viewMode === 'split' ? 'active-mode' : ''}`}
+                  style={{ padding: '5px 10px', fontSize: '0.75rem' }}
+                  onClick={() => setViewMode('split')}
                 >
-                  {viewMode === 'split' ? (
-                    <>
-                      <Grid3X3 size={14} /> 3-Panel
-                    </>
-                  ) : (
-                    <>
-                      <ImageIcon size={14} /> Split Slider
-                    </>
-                  )}
+                  <ImageIcon size={13} /> Split
+                </button>
+                <button
+                  type="button"
+                  className={`btn btn-secondary ${viewMode === 'panels' ? 'active-mode' : ''}`}
+                  style={{ padding: '5px 10px', fontSize: '0.75rem' }}
+                  onClick={() => setViewMode('panels')}
+                >
+                  <Grid3X3 size={13} /> 3-Panel
+                </button>
+                <button
+                  type="button"
+                  className={`btn btn-secondary ${viewMode === '3d' ? 'active-mode' : ''}`}
+                  style={{ padding: '5px 10px', fontSize: '0.75rem' }}
+                  onClick={() => setViewMode('3d')}
+                >
+                  <Box size={13} /> 3D Surface
                 </button>
                 <button
                   type="button"
                   className="btn btn-secondary"
-                  style={{ padding: '6px 11px', fontSize: '0.78rem' }}
+                  style={{ padding: '5px 10px', fontSize: '0.75rem' }}
                   onClick={handleDownloadOverlay}
                 >
-                  <Download size={14} /> Save PNG
+                  <Download size={13} /> PNG
                 </button>
               </div>
             )}
           </div>
 
-          {/* Main Image Viewport with Laser Scan Animation */}
+          {/* Precision Optical Viewport */}
           <div
             className="stage-viewport"
             onDragOver={(e) => e.preventDefault()}
@@ -430,10 +481,15 @@ export function InspectView({
               if (f) void runOnFile(f)
             }}
           >
+            <div className="hud-corner tl" />
+            <div className="hud-corner tr" />
+            <div className="hud-corner bl" />
+            <div className="hud-corner br" />
+
             {loading && (
               <div className="scan-overlay">
                 <div className="scan-beam" />
-                <span>Analyzing {category.replace('_', ' ')} surface...</span>
+                <span>LASER SCANNING · {category.replace('_', ' ').toUpperCase()}...</span>
               </div>
             )}
 
@@ -455,45 +511,54 @@ export function InspectView({
                   )}
                 </div>
 
-                {viewMode === 'split' ? (
+                {viewMode === 'split' && (
                   <SplitImageSlider
                     originalSrc={activePrediction.original_png}
                     overlaySrc={activePrediction.overlay_png}
-                    leftLabel="Original"
-                    rightLabel={`Overlay (${activePrediction.bounding_boxes.length} zone${
-                      activePrediction.bounding_boxes.length === 1 ? '' : 's'
-                    })`}
+                    leftLabel="RAW OPTICS"
+                    rightLabel={`DEFECT MAP (${activePrediction.bounding_boxes.length})`}
                   />
-                ) : (
+                )}
+
+                {viewMode === 'panels' && (
                   <div className="panel-grid-3">
                     <div className="visual-frame">
                       <img src={activePrediction.original_png} alt="Original" />
-                      <div className="visual-caption">Original</div>
+                      <div className="visual-caption">RAW OPTICS</div>
                     </div>
                     <div className="visual-frame">
                       <img src={activePrediction.heatmap_png} alt="Heatmap" />
-                      <div className="visual-caption">Anomaly Map</div>
+                      <div className="visual-caption">ANOMALY MAP</div>
                     </div>
                     <div className="visual-frame">
                       <img src={activePrediction.overlay_png} alt="Overlay" />
-                      <div className="visual-caption">Localized Overlay</div>
+                      <div className="visual-caption">LOCALIZED OVERLAY</div>
                     </div>
                   </div>
+                )}
+
+                {viewMode === '3d' && (
+                  <Anomaly3DViewer
+                    overlayPng={activePrediction.overlay_png}
+                    heatmapPng={activePrediction.heatmap_png}
+                    status={activePrediction.status}
+                    height={430}
+                  />
                 )}
               </>
             ) : (
               <div className="empty-state">
-                <Sparkles size={32} style={{ color: '#818cf8' }} />
-                <h3>Click any test sample below or drop an image here</h3>
+                <Sparkles size={32} style={{ color: '#38bdf8' }} />
+                <h3>Select a test part on the conveyor strip or drop an image</h3>
                 <p>
-                  Instant pixel-level defect inspection with interactive before/after slider and
-                  verified ground-truth comparison.
+                  Inspect parts with interactive split curtain comparison, 3-panel thermal views,
+                  and real-time <strong>3D Defect Surface Topology</strong>.
                 </p>
               </div>
             )}
           </div>
 
-          {/* Horizontal Filmstrip (Sentinex style — 1-click unseen test samples + Upload) */}
+          {/* Bottom Conveyor Sample Filmstrip */}
           <input
             ref={fileInputRef}
             type="file"
@@ -509,10 +574,10 @@ export function InspectView({
               type="button"
               className="film-upload-tile"
               onClick={() => fileInputRef.current?.click()}
-              title="Upload your own product image"
+              title="Upload your own part image"
             >
               <Upload size={18} />
-              <span>Upload</span>
+              <span>UPLOAD</span>
             </button>
 
             {samples.map((s) => (
@@ -522,22 +587,30 @@ export function InspectView({
                 className={`film-tile ${selectedSampleId === s.sample_id ? 'selected' : ''}`}
                 disabled={loading || !isCategoryReady}
                 onClick={() => void runOnSample(s.sample_id)}
-                title={`Click to inspect unseen test sample: ${s.defect_type}/${s.filename}`}
+                title={`Click to scan unseen test part: ${s.defect_type}/${s.filename}`}
               >
                 <img src={s.thumbnail_png} alt={s.filename} />
                 <div className={`film-label ${s.is_anomalous ? 'reject' : 'pass'}`}>
-                  {s.is_anomalous ? s.defect_type.replace('_', ' ') : 'PASS · good'}
+                  {s.is_anomalous ? s.defect_type.replace('_', ' ') : 'PASS · GOOD'}
                 </div>
               </button>
             ))}
           </div>
         </section>
 
-        {/* Slim Right Telemetry Stack (Clean & Uncluttered) */}
-        <aside style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          {/* 1. Score vs Threshold Gauge */}
-          <div className="card" style={{ padding: '16px 18px' }}>
-            <h3 className="card-title" style={{ marginBottom: 12 }}>
+        {/* Right Telemetry Stack: Live 3D Factory Cell + Decision + Performance */}
+        <aside style={{ display: 'flex', flexDirection: 'column', gap: 15 }}>
+          {/* 1. Interactive 3D Qualora Factory Inspection Cell */}
+          <FactoryCell3D
+            status={activePrediction?.status ?? null}
+            scanning={loading}
+            category={category}
+            height={226}
+          />
+
+          {/* 2. Score Gauge + Optional Ground Truth */}
+          <div className="card" style={{ padding: '15px 17px' }}>
+            <h3 className="card-title" style={{ marginBottom: 10 }}>
               Decision Telemetry
             </h3>
             {activePrediction ? (
@@ -563,7 +636,7 @@ export function InspectView({
                         marginBottom: 8,
                       }}
                     >
-                      <span style={{ fontSize: '0.78rem', fontWeight: 600 }}>Ground Truth</span>
+                      <span style={{ fontSize: '0.76rem', fontWeight: 600 }}>Ground Truth</span>
                       <span
                         className={`badge ${
                           activePrediction.ground_truth.prediction_correct
@@ -571,7 +644,7 @@ export function InspectView({
                             : 'badge-reject'
                         }`}
                       >
-                        {activePrediction.ground_truth.prediction_correct ? 'Match' : 'Mismatch'}
+                        {activePrediction.ground_truth.prediction_correct ? 'MATCH' : 'MISMATCH'}
                       </span>
                     </div>
                     {activePrediction.ground_truth.has_gt_mask && (
@@ -583,15 +656,15 @@ export function InspectView({
                           marginBottom: 10,
                         }}
                       >
-                        <div className="gauge-box" style={{ padding: '8px 10px' }}>
+                        <div className="gauge-box" style={{ padding: '7px 10px' }}>
                           <div className="kpi-label">Pixel IoU</div>
-                          <div className="mono" style={{ fontWeight: 700, fontSize: '0.95rem' }}>
+                          <div className="mono" style={{ fontWeight: 700, fontSize: '0.92rem' }}>
                             {activePrediction.ground_truth.pixel_iou?.toFixed(3) ?? '—'}
                           </div>
                         </div>
-                        <div className="gauge-box" style={{ padding: '8px 10px' }}>
+                        <div className="gauge-box" style={{ padding: '7px 10px' }}>
                           <div className="kpi-label">Pixel Dice</div>
-                          <div className="mono" style={{ fontWeight: 700, fontSize: '0.95rem' }}>
+                          <div className="mono" style={{ fontWeight: 700, fontSize: '0.92rem' }}>
                             {activePrediction.ground_truth.pixel_dice?.toFixed(3) ?? '—'}
                           </div>
                         </div>
@@ -604,7 +677,7 @@ export function InspectView({
                           alt="Ground Truth Mask"
                         />
                         <div className="visual-caption">
-                          <span>GT Mask ({activePrediction.ground_truth.defect_type})</span>
+                          <span>GT MASK · {activePrediction.ground_truth.defect_type}</span>
                         </div>
                       </div>
                     )}
@@ -612,27 +685,27 @@ export function InspectView({
                 )}
               </>
             ) : (
-              <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-                Run an inspection to see live anomaly score vs calibrated operating threshold.
+              <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                Click any part in the conveyor strip to stream live optical anomaly telemetry.
               </p>
             )}
           </div>
 
-          {/* 2. Verified Model Performance Bars (Sentinex bottom-right style!) */}
+          {/* 3. Model Performance Bars */}
           {catBench && (
-            <div className="card" style={{ padding: '16px 18px' }}>
+            <div className="card" style={{ padding: '15px 17px' }}>
               <div
                 style={{
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
-                  marginBottom: 12,
+                  marginBottom: 11,
                 }}
               >
                 <h3 className="card-title" style={{ margin: 0 }}>
-                  Model Performance
+                  Model Benchmark
                 </h3>
-                <span className="badge badge-accent">{category}</span>
+                <span className="badge badge-accent">{category.toUpperCase()}</span>
               </div>
 
               <div className="perf-row">
@@ -674,7 +747,7 @@ export function InspectView({
                 </div>
                 <div className="perf-bar-bg">
                   <div
-                    className="perf-bar-fill indigo"
+                    className="perf-bar-fill cyan"
                     style={{ width: `${Math.min(100, catBench.image_f1 * 100)}%` }}
                   />
                 </div>
@@ -682,11 +755,11 @@ export function InspectView({
             </div>
           )}
 
-          {/* 3. Recent Inspections Feed (top 3, clean & clickable) */}
+          {/* 4. Compact Recent Feed */}
           {history.length > 0 && (
-            <div className="card" style={{ padding: '16px 18px' }}>
+            <div className="card" style={{ padding: '15px 17px' }}>
               <h3 className="card-title" style={{ marginBottom: 10 }}>
-                Recent Inspections
+                Recent Line Scans
               </h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {history.slice(0, 3).map((entry) => (
@@ -704,7 +777,7 @@ export function InspectView({
                     <div style={{ minWidth: 0, flex: 1 }}>
                       <div
                         style={{
-                          fontSize: '0.8rem',
+                          fontSize: '0.78rem',
                           fontWeight: 600,
                           overflow: 'hidden',
                           textOverflow: 'ellipsis',
@@ -713,7 +786,7 @@ export function InspectView({
                       >
                         {entry.prediction.filename}
                       </div>
-                      <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                      <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
                         {entry.timestamp} ·{' '}
                         <span className="mono">{entry.prediction.anomaly_score.toFixed(3)}</span>
                       </div>

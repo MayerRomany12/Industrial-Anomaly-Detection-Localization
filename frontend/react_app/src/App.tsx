@@ -7,7 +7,6 @@ import {
   Layers,
   RefreshCw,
   ScanSearch,
-  ShieldCheck,
 } from 'lucide-react'
 import {
   API_BASE_URL,
@@ -21,6 +20,7 @@ import { BenchmarkView } from './components/BenchmarkView'
 import { CompareView } from './components/CompareView'
 import { HistoryDrawer } from './components/HistoryDrawer'
 import { InspectView } from './components/InspectView'
+import { QualoraLogo } from './components/QualoraLogo'
 import type {
   CategoryInfo,
   EvaluationSummaryResponse,
@@ -62,7 +62,7 @@ export default function App() {
         setBootError(
           err instanceof Error
             ? err.message
-            : `Cannot connect to FastAPI backend at ${API_BASE_URL}.`,
+            : `Cannot connect to Qualora API at ${API_BASE_URL}.`,
         )
       })
       .finally(() => setBootLoading(false))
@@ -88,16 +88,16 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      {/* Sleek Left Navigation Rail (Sentinex-inspired, super clean) */}
+      {/* Qualora Matte Factory Command Rail */}
       <aside className="sidebar">
         <div>
           <div className="brand">
-            <div className="brand-mark">
-              <ShieldCheck size={20} />
+            <div className="brand-mark-wrap">
+              <QualoraLogo size={38} />
             </div>
             <div>
-              <span className="brand-title">VisionQA</span>
-              <span className="brand-sub">Industrial Vision QC</span>
+              <span className="brand-title">Qualora</span>
+              <span className="brand-sub">AOI Vision OS</span>
             </div>
           </div>
 
@@ -108,7 +108,7 @@ export default function App() {
               onClick={() => setActiveTab('inspect')}
             >
               <span className="nav-item-left">
-                <ScanSearch size={16} /> Vision QC
+                <ScanSearch size={16} /> Optical QC
               </span>
             </button>
             <button
@@ -117,7 +117,7 @@ export default function App() {
               onClick={() => setActiveTab('batch')}
             >
               <span className="nav-item-left">
-                <Layers size={16} /> Batch Line
+                <Layers size={16} /> Conveyor Batch
               </span>
             </button>
             <button
@@ -126,7 +126,7 @@ export default function App() {
               onClick={() => setActiveTab('compare')}
             >
               <span className="nav-item-left">
-                <GitCompare size={16} /> Compare Models
+                <GitCompare size={16} /> Model Compare
               </span>
             </button>
             <button
@@ -144,15 +144,16 @@ export default function App() {
               onClick={() => setHistoryOpen(true)}
             >
               <span className="nav-item-left">
-                <History size={16} /> History
+                <History size={16} /> Inspection Log
               </span>
               <span className="nav-count">{history.length}</span>
             </button>
           </nav>
         </div>
 
-        {/* Bottom Compact Station Status */}
+        {/* Bottom Factory Cell Hardware Status */}
         <div className="station-card">
+          <div className="station-hazard-line" />
           <div
             style={{
               display: 'flex',
@@ -161,12 +162,15 @@ export default function App() {
               marginBottom: 8,
             }}
           >
-            <span className="live-indicator" style={{ color: health ? 'var(--pass)' : 'var(--reject)' }}>
+            <span
+              className="live-indicator"
+              style={{ color: health ? 'var(--pass)' : 'var(--reject)' }}
+            >
               <span className={`live-dot ${health ? '' : 'offline'}`} />
-              {health ? 'API Live' : 'Offline'}
+              {health ? 'Cell Live' : 'Offline'}
             </span>
-            <span className="mono" style={{ color: 'var(--text-muted)', fontSize: '0.72rem' }}>
-              {health ? `${health.available_models_count}/4 Ready` : '0/4'}
+            <span className="mono" style={{ color: 'var(--text-muted)', fontSize: '0.7rem' }}>
+              {health ? `${health.available_models_count}/4 READY` : '0/4'}
             </span>
           </div>
           <div
@@ -175,10 +179,11 @@ export default function App() {
               alignItems: 'center',
               gap: 7,
               color: 'var(--text-secondary)',
-              fontSize: '0.74rem',
+              fontSize: '0.72rem',
+              marginBottom: 6,
             }}
           >
-            <Cpu size={14} style={{ flexShrink: 0, color: '#818cf8' }} />
+            <Cpu size={14} style={{ flexShrink: 0, color: '#38bdf8' }} />
             <span
               style={{
                 overflow: 'hidden',
@@ -191,8 +196,20 @@ export default function App() {
                 ? health.gpu_name.replace('NVIDIA GeForce ', '')
                 : health
                   ? health.device.toUpperCase()
-                  : 'Server Offline'}
+                  : 'Engine Disconnected'}
             </span>
+          </div>
+          <div
+            className="mono"
+            style={{
+              fontSize: '0.67rem',
+              color: 'var(--text-muted)',
+              display: 'flex',
+              justifyContent: 'space-between',
+            }}
+          >
+            <span>STATION 04</span>
+            <span>LINE B · AOI</span>
           </div>
         </div>
       </aside>
@@ -201,18 +218,18 @@ export default function App() {
       <main className="workspace">
         {bootLoading ? (
           <div className="card empty-state animate-in">
-            <h3>Connecting to VisionQA Backend...</h3>
+            <h3>Initializing Qualora AOI Station...</h3>
             <p className="mono">{API_BASE_URL}</p>
           </div>
         ) : bootError || !health ? (
           <div className="card empty-state animate-in">
-            <h3>FastAPI Backend Unavailable</h3>
+            <h3>Qualora Inference Engine Offline</h3>
             <p style={{ marginBottom: 16 }}>
-              Could not reach <code>{API_BASE_URL}</code> ({bootError}). Start the backend with{' '}
-              <code>uvicorn backend.main:app --host 127.0.0.1 --port 8000</code> and retry.
+              Could not reach <code>{API_BASE_URL}</code> ({bootError}). Start the FastAPI server
+              with <code>uvicorn backend.main:app --host 127.0.0.1 --port 8000</code> and retry.
             </p>
             <button type="button" className="btn btn-primary" onClick={loadBootstrap}>
-              <RefreshCw size={15} /> Retry Connection
+              <RefreshCw size={15} /> Reconnect Engine
             </button>
           </div>
         ) : (

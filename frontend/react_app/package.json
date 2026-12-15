@@ -1,5 +1,5 @@
 {
-  "name": "visionqa-industrial-anomaly-ui",
+  "name": "qualora-industrial-aoi-ui",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -9,10 +9,12 @@
     "preview": "node ./node_modules/vite/bin/vite.js preview"
   },
   "dependencies": {
+    "@types/three": "^0.187.0",
     "lucide-react": "^0.469.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "recharts": "^2.15.0"
+    "recharts": "^2.15.0",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@types/react": "^18.3.18",

@@ -24,8 +24,8 @@ import streamlit as st
 DEFAULT_API_URL = os.environ.get("API_BASE_URL", "http://127.0.0.1:8000").rstrip("/")
 
 st.set_page_config(
-    page_title="VisionQA · Industrial Anomaly Inspection",
-    page_icon="🔍",
+    page_title="Qualora · Industrial Optical QC",
+    page_icon="🔷",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
@@ -311,8 +311,8 @@ st.markdown(
     f"""
     <div class="qa-header">
         <div>
-            <div class="qa-title">VisionQA · Industrial Anomaly Inspection</div>
-            <div class="qa-subtitle">MVTec AD Visual Defect Detection & Pixel Localization Suite</div>
+            <div class="qa-title">QUALORA · Automated Optical Inspection</div>
+            <div class="qa-subtitle">Industrial Factory-Floor Anomaly Detection & Pixel Localization Suite</div>
         </div>
         <div>{pill_html}</div>
     </div>
