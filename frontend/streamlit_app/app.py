@@ -334,11 +334,23 @@ st.markdown(
 
 if not health_data:
     st.error(
-        f"Cannot connect to the FastAPI backend at `{st.session_state['api_base_url']}`.\n\n"
-        f"**Details:** `{health_err}`\n\n"
-        "Start the backend first:\n"
-        "```bash\nuvicorn backend.main:app --host 127.0.0.1 --port 8000\n```"
+        f"Cannot connect to the FastAPI backend at `{st.session_state['api_base_url']}` "
+        f"(`{health_err}`)."
     )
+    c_in, c_btn = st.columns([3, 1])
+    with c_in:
+        inline_url = st.text_input(
+            "Paste your running FastAPI or Cloudflare Tunnel HTTPS URL",
+            value=st.session_state["api_base_url"],
+            placeholder="https://xxxx.trycloudflare.com",
+        )
+    with c_btn:
+        st.write("")
+        st.write("")
+        if st.button("Connect", type="primary", use_container_width=True):
+            st.session_state["api_base_url"] = inline_url.strip().rstrip("/")
+            fetch_json.clear()
+            st.rerun()
     st.stop()
 
 models_list: list[dict[str, Any]] = (models_data or {}).get("models", [])
