@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AlertCircle, CheckCircle2, Play, Upload, XCircle } from 'lucide-react'
 import { ApiError, compareSample, compareUpload, fetchSamples } from '../api/client'
 import type { CategoryInfo, CompareResponse, ModelInfo, SampleItem } from '../types/api'
+import { CustomSelect } from './CustomSelect'
 
 interface CompareViewProps {
   models: ModelInfo[]
@@ -107,21 +108,13 @@ export function CompareView({ models, categories }: CompareViewProps) {
           }}
         >
           <div>
-            <label className="field-label" htmlFor="cmp-cat">
-              Product Category
-            </label>
-            <select
-              id="cmp-cat"
-              className="select-input full"
+            <span className="field-label">Product Category</span>
+            <CustomSelect
               value={category}
-              onChange={(e) => setCategory(e.target.value)}
-            >
-              {categories.map((c) => (
-                <option key={c.name} value={c.name}>
-                  {c.display_name}
-                </option>
-              ))}
-            </select>
+              options={categories.map((c) => ({ value: c.name, label: c.display_name, meta: c.group }))}
+              onChange={setCategory}
+              minWidth={220}
+            />
           </div>
 
           <div>
@@ -165,17 +158,16 @@ export function CompareView({ models, categories }: CompareViewProps) {
 
         {sourceMode === 'sample' ? (
           <div className="field" style={{ maxWidth: 420 }}>
-            <select
-              className="select-input"
+            <CustomSelect
               value={sampleId || ''}
-              onChange={(e) => setSampleId(e.target.value)}
-            >
-              {samples.map((s) => (
-                <option key={s.sample_id} value={s.sample_id}>
-                  {s.is_anomalous ? `Defect: ${s.defect_type}` : 'Normal (good)'} · {s.filename}
-                </option>
-              ))}
-            </select>
+              options={samples.map((s) => ({
+                value: s.sample_id,
+                label: `${s.is_anomalous ? s.defect_type.replace('_', ' ') : 'Normal'} · ${s.filename}`,
+                meta: s.is_anomalous ? 'Defect' : 'Good',
+              }))}
+              onChange={setSampleId}
+              minWidth={320}
+            />
           </div>
         ) : (
           <div className="dropzone" onClick={() => fileRef.current?.click()}>

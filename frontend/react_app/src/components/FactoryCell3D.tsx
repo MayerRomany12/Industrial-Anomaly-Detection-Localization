@@ -368,15 +368,15 @@ export function FactoryCell3D({
       <div
         ref={mountRef}
         style={{ width: '100%', height, cursor: 'grab' }}
-        title="Drag to orbit the 3D Qualora AOI Inspection Cell"
+        title="Drag to rotate the 3D Inspection Station"
       />
       <div className="factory-3d-hud-top">
-        <span className="hud-chip">AOI CELL · LINE B</span>
-        <span className="hud-chip">{category.replace('_', ' ').toUpperCase()}</span>
+        <span className="hud-chip">3D Inspection Cell</span>
+        <span className="hud-chip">{category.replace('_', ' ')}</span>
       </div>
       <div className="factory-3d-hud-bottom">
-        <span>3D Digital Twin · Drag to Orbit</span>
-        <span className="mono">60 FPS WebGL</span>
+        <span>Drag to rotate</span>
+        <span>Interactive 3D</span>
       </div>
     </div>
   )

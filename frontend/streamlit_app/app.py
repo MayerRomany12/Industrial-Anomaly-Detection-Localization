@@ -310,8 +310,8 @@ st.markdown(
     f"""
     <div class="qa-header">
         <div>
-            <div class="qa-title">QUALORA · Automated Optical Inspection</div>
-            <div class="qa-subtitle">Industrial Factory-Floor Anomaly Detection & Pixel Localization Suite</div>
+            <div class="qa-title">Qualora · Visual Quality Inspection</div>
+            <div class="qa-subtitle">Built by Team Qualora: Mayer · Menna · Sedeq · Galal · Areej · Magy</div>
         </div>
         <div>{pill_html}</div>
     </div>

@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { CheckCircle2, Download, Layers, Play, Upload, XCircle } from 'lucide-react'
 import { ApiError, predictBatch } from '../api/client'
 import type { BatchItemResult, BatchResponse, CategoryInfo, ColormapName, ModelInfo } from '../types/api'
+import { CustomSelect } from './CustomSelect'
 
 interface BatchViewProps {
   models: ModelInfo[]
@@ -116,55 +117,40 @@ export function BatchView({ models, categories, defaultModel }: BatchViewProps) 
           }}
         >
           <div>
-            <label className="field-label" htmlFor="batch-cat">
-              Product Category
-            </label>
-            <select
-              id="batch-cat"
-              className="select-input full"
+            <span className="field-label">Product Category</span>
+            <CustomSelect
               value={category}
-              onChange={(e) => setCategory(e.target.value)}
-            >
-              {categories.map((c) => (
-                <option key={c.name} value={c.name}>
-                  {c.display_name}
-                </option>
-              ))}
-            </select>
+              options={categories.map((c) => ({ value: c.name, label: c.display_name, meta: c.group }))}
+              onChange={setCategory}
+              minWidth={210}
+            />
           </div>
           <div>
-            <label className="field-label" htmlFor="batch-model">
-              Detection Model
-            </label>
-            <select
-              id="batch-model"
-              className="select-input full"
+            <span className="field-label">Detection Model</span>
+            <CustomSelect
               value={model}
-              onChange={(e) => setModel(e.target.value)}
-            >
-              {models.map((m) => (
-                <option key={m.name} value={m.name}>
-                  {m.display_name}{' '}
-                  {m.available_categories.includes(category) ? '· Ready' : '· Weights Needed'}
-                </option>
-              ))}
-            </select>
+              options={models.map((m) => ({
+                value: m.name,
+                label: m.display_name,
+                meta: m.available_categories.includes(category) ? 'Ready' : 'Missing',
+              }))}
+              onChange={setModel}
+              minWidth={210}
+            />
           </div>
           <div>
-            <label className="field-label" htmlFor="batch-cmap">
-              Colormap
-            </label>
-            <select
-              id="batch-cmap"
-              className="select-input full"
+            <span className="field-label">Heatmap Style</span>
+            <CustomSelect
               value={colormap}
-              onChange={(e) => setColormap(e.target.value as ColormapName)}
-            >
-              <option value="turbo">Turbo</option>
-              <option value="inferno">Inferno</option>
-              <option value="magma">Magma</option>
-              <option value="jet">Jet</option>
-            </select>
+              options={[
+                { value: 'turbo', label: 'Turbo' },
+                { value: 'inferno', label: 'Inferno' },
+                { value: 'magma', label: 'Magma' },
+                { value: 'jet', label: 'Jet' },
+              ]}
+              onChange={(v) => setColormap(v as ColormapName)}
+              minWidth={170}
+            />
           </div>
         </div>
 

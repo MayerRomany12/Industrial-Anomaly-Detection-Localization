@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Award, BarChart3, Clock, Cpu, ShieldCheck } from 'lucide-react'
+import { Activity, Award, BarChart3, Clock, Cpu, ShieldCheck } from 'lucide-react'
 import {
+  Area,
+  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
@@ -16,11 +18,14 @@ import type {
   EvaluationAssetsResponse,
   EvaluationSummaryResponse,
 } from '../types/api'
+import { CustomSelect } from './CustomSelect'
 
 interface BenchmarkViewProps {
   categories: CategoryInfo[]
   initialSummary?: EvaluationSummaryResponse | null
 }
+
+type CurveMetricKey = 'image_auroc' | 'pixel_auroc' | 'image_f1' | 'pixel_f1'
 
 const MODEL_COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#94a3b8']
 
@@ -30,6 +35,7 @@ export function BenchmarkView({ categories, initialSummary }: BenchmarkViewProps
   const [loading, setLoading] = useState(!initialSummary)
   const [selectedCat, setSelectedCat] = useState(categories[0]?.name || 'bottle')
   const [selectedChartIdx, setSelectedChartIdx] = useState(0)
+  const [curveMetric, setCurveMetric] = useState<CurveMetricKey>('image_auroc')
 
   useEffect(() => {
     let cancelled = false
@@ -53,7 +59,7 @@ export function BenchmarkView({ categories, initialSummary }: BenchmarkViewProps
   if (loading) {
     return (
       <div className="card empty-state">
-        <h3>Loading Task 5 Benchmark Data...</h3>
+        <h3>Loading Benchmark Results...</h3>
       </div>
     )
   }
@@ -66,6 +72,10 @@ export function BenchmarkView({ categories, initialSummary }: BenchmarkViewProps
       </div>
     )
   }
+
+  const displayForModel: Record<string, string> = Object.fromEntries(
+    summary.macro_summary.map((r) => [r.model, r.display_name || r.model]),
+  )
 
   const macroBarData = [
     {
@@ -106,6 +116,19 @@ export function BenchmarkView({ categories, initialSummary }: BenchmarkViewProps
     },
   ]
 
+  // Build smooth 15-category spline curve data across all 4 models
+  const splineData = categories.map((c) => {
+    const rowsForCat = summary.category_metrics.filter((r) => r.category === c.name)
+    const entry: Record<string, string | number> = {
+      category: c.display_name,
+    }
+    for (const r of rowsForCat) {
+      const label = displayForModel[r.model] || r.model
+      entry[label] = Number(((r[curveMetric] ?? 0) * 100).toFixed(2))
+    }
+    return entry
+  })
+
   const modelKeys = summary.macro_summary.map((r) => r.display_name || r.model)
   const categoryRows = summary.category_metrics.filter((r) => r.category === selectedCat)
   const categoryVisual = assets?.visuals.find((v) => v.name === `compare_${selectedCat}.jpg`)
@@ -122,18 +145,19 @@ export function BenchmarkView({ categories, initialSummary }: BenchmarkViewProps
     <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
       <div className="page-header" style={{ marginBottom: 0 }}>
         <div>
-          <h1 className="page-title">Benchmark &amp; Deployment Advisor</h1>
+          <div className="station-eyebrow">15-Category Official Test Evaluation</div>
+          <h1 className="page-title">Benchmark &amp; Deployment Guide</h1>
           <p className="page-subtitle">
-            Verified Task 5 4-model macro results across all 15 MVTec AD categories (Tesla T4,
-            batch size 1).
+            Verified performance across all 15 MVTec AD categories on identical official test
+            splits.
           </p>
         </div>
       </div>
 
-      {/* Factory Use-Case Advisor */}
+      {/* Factory Use-Case Advisor (3D Tilt Cards) */}
       <div className="advisor-grid">
         {summary.advisor_recommendations.map((rec, idx) => (
-          <div key={rec.use_case} className="card" style={{ padding: '16px 18px' }}>
+          <div key={rec.use_case} className="card tilt-card" style={{ padding: '18px 20px' }}>
             <div
               style={{
                 display: 'flex',
@@ -144,10 +168,10 @@ export function BenchmarkView({ categories, initialSummary }: BenchmarkViewProps
             >
               <span
                 style={{
-                  fontSize: '0.7rem',
+                  fontSize: '0.72rem',
                   fontWeight: 700,
                   textTransform: 'uppercase',
-                  letterSpacing: '0.05em',
+                  letterSpacing: '0.04em',
                   color: '#60a5fa',
                 }}
               >
@@ -155,42 +179,139 @@ export function BenchmarkView({ categories, initialSummary }: BenchmarkViewProps
               </span>
               {advisorIcon(idx)}
             </div>
-            <div style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: 6 }}>
+            <div style={{ fontSize: '1.14rem', fontWeight: 800, marginBottom: 6 }}>
               {rec.model_display_name}
             </div>
             <div className="badge badge-accent" style={{ marginBottom: 10 }}>
               {rec.highlight_metric}
             </div>
-            <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+            <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
               {rec.rationale}
             </p>
           </div>
         ))}
       </div>
 
-      {/* Macro Chart + Summary Table */}
+      {/* Interactive Smooth Spline Curve Across All 15 Categories */}
+      <div className="card">
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: 12,
+            marginBottom: 16,
+          }}
+        >
+          <div>
+            <h3 className="card-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Activity size={17} style={{ color: '#60a5fa' }} /> 15-Category Performance Curves (%)
+            </h3>
+            <p className="card-subtitle" style={{ marginBottom: 0 }}>
+              Interactive smooth trajectory across every industrial product &amp; texture category.
+            </p>
+          </div>
+
+          <div className="segmented" style={{ gridTemplateColumns: 'repeat(4, auto)' }}>
+            {(
+              [
+                ['image_auroc', 'Image AUROC'],
+                ['pixel_auroc', 'Pixel AUROC'],
+                ['image_f1', 'Image F1'],
+                ['pixel_f1', 'Pixel F1'],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                className={`segmented-btn ${curveMetric === key ? 'active' : ''}`}
+                onClick={() => setCurveMetric(key)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div style={{ width: '100%', height: 310 }}>
+          <ResponsiveContainer>
+            <AreaChart data={splineData} margin={{ top: 10, right: 16, left: 0, bottom: 8 }}>
+              <defs>
+                {modelKeys.map((key, idx) => (
+                  <linearGradient key={key} id={`curveGrad-${idx}`} x1="0" y1="0" x2="0" y2="1">
+                    <stop
+                      offset="5%"
+                      stopColor={MODEL_COLORS[idx % MODEL_COLORS.length]}
+                      stopOpacity={0.26}
+                    />
+                    <stop
+                      offset="95%"
+                      stopColor={MODEL_COLORS[idx % MODEL_COLORS.length]}
+                      stopOpacity={0}
+                    />
+                  </linearGradient>
+                ))}
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
+              <XAxis
+                dataKey="category"
+                tick={{ fontSize: 11, fill: '#94a3b8' }}
+                interval={0}
+                angle={-22}
+                textAnchor="end"
+                height={50}
+              />
+              <YAxis domain={[0, 100]} tick={{ fontSize: 12, fill: '#94a3b8' }} unit="%" />
+              <Tooltip
+                formatter={(val: number) => [`${val.toFixed(1)}%`, '']}
+                contentStyle={{
+                  backgroundColor: '#0e1626',
+                  borderRadius: 12,
+                  border: '1px solid rgba(96,165,250,0.3)',
+                  color: '#f8fafc',
+                  fontSize: '0.82rem',
+                }}
+              />
+              <Legend wrapperStyle={{ fontSize: '0.82rem', color: '#94a3b8' }} />
+              {modelKeys.map((key, idx) => (
+                <Area
+                  key={key}
+                  type="monotone"
+                  dataKey={key}
+                  stroke={MODEL_COLORS[idx % MODEL_COLORS.length]}
+                  strokeWidth={2.4}
+                  fill={`url(#curveGrad-${idx})`}
+                  activeDot={{ r: 5 }}
+                />
+              ))}
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
+      {/* Macro Summary Bar Chart + Table */}
       <div className="card">
         <h3 className="card-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <BarChart3 size={17} style={{ color: '#60a5fa' }} /> 15-Category Macro Performance (%)
+          <BarChart3 size={17} style={{ color: '#60a5fa' }} /> Overall Macro Summary (%)
         </h3>
         <p className="card-subtitle">
-          Macro average across all 15 MVTec categories (Image AUROC, Pixel AUROC, Image F1, Pixel
-          F1).
+          Equal-weighted macro average across all 15 categories.
         </p>
 
-        <div style={{ width: '100%', height: 320, marginBottom: 20 }}>
+        <div style={{ width: '100%', height: 300, marginBottom: 20 }}>
           <ResponsiveContainer>
             <BarChart data={macroBarData} margin={{ top: 8, right: 16, left: 0, bottom: 4 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.14)" />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
               <XAxis dataKey="metric" tick={{ fontSize: 12, fill: '#94a3b8' }} />
               <YAxis domain={[0, 100]} tick={{ fontSize: 12, fill: '#94a3b8' }} unit="%" />
               <Tooltip
                 formatter={(val: number) => [`${val.toFixed(1)}%`, '']}
                 contentStyle={{
-                  backgroundColor: '#0e1523',
-                  borderRadius: 8,
-                  border: '1px solid rgba(148,163,184,0.24)',
-                  color: '#f1f5f9',
+                  backgroundColor: '#0e1626',
+                  borderRadius: 12,
+                  border: '1px solid rgba(96,165,250,0.3)',
+                  color: '#f8fafc',
                   fontSize: '0.82rem',
                 }}
               />
@@ -200,7 +321,7 @@ export function BenchmarkView({ categories, initialSummary }: BenchmarkViewProps
                   key={key}
                   dataKey={key}
                   fill={MODEL_COLORS[idx % MODEL_COLORS.length]}
-                  radius={[5, 5, 0, 0]}
+                  radius={[7, 7, 0, 0]}
                 />
               ))}
             </BarChart>
@@ -212,12 +333,12 @@ export function BenchmarkView({ categories, initialSummary }: BenchmarkViewProps
             <thead>
               <tr>
                 <th>Model</th>
-                <th>Scope</th>
+                <th>Owner</th>
                 <th>Img AUROC</th>
                 <th>Pix AUROC</th>
                 <th>Img F1</th>
                 <th>Pix F1</th>
-                <th>Internal ms</th>
+                <th>GPU Latency</th>
                 <th>Peak VRAM</th>
                 <th>15-Cat Disk</th>
               </tr>
@@ -227,7 +348,7 @@ export function BenchmarkView({ categories, initialSummary }: BenchmarkViewProps
                 <tr key={row.model}>
                   <td style={{ fontWeight: 700 }}>{row.display_name || row.model}</td>
                   <td>
-                    <span className="badge badge-neutral">{row.scope}</span>
+                    <span className="badge badge-neutral">{row.owner || row.scope}</span>
                   </td>
                   <td className="mono">{(row.image_auroc * 100).toFixed(1)}%</td>
                   <td className="mono">{(row.pixel_auroc * 100).toFixed(1)}%</td>
@@ -256,23 +377,22 @@ export function BenchmarkView({ categories, initialSummary }: BenchmarkViewProps
           }}
         >
           <div>
-            <h3 className="card-title">Per-Category Explorer</h3>
+            <h3 className="card-title">Category Breakdown</h3>
             <p className="card-subtitle" style={{ marginBottom: 0 }}>
-              Inspect exact 4-model metrics and Task 5 visual overlays for any MVTec category.
+              Detailed metrics and side-by-side localization overlays per product category.
             </p>
           </div>
-          <select
-            className="select-input"
-            style={{ width: 220 }}
+          <CustomSelect
+            ariaLabel="Select category"
             value={selectedCat}
-            onChange={(e) => setSelectedCat(e.target.value)}
-          >
-            {categories.map((c) => (
-              <option key={c.name} value={c.name}>
-                {c.display_name}
-              </option>
-            ))}
-          </select>
+            options={categories.map((c) => ({
+              value: c.name,
+              label: c.display_name,
+              meta: c.group,
+            }))}
+            onChange={setSelectedCat}
+            minWidth={200}
+          />
         </div>
 
         <div
@@ -298,7 +418,9 @@ export function BenchmarkView({ categories, initialSummary }: BenchmarkViewProps
               <tbody>
                 {categoryRows.map((row) => (
                   <tr key={`${row.model}-${row.category}`}>
-                    <td style={{ fontWeight: 600 }}>{row.model}</td>
+                    <td style={{ fontWeight: 600 }}>
+                      {displayForModel[row.model] || row.model}
+                    </td>
                     <td className="mono">{(row.image_auroc * 100).toFixed(1)}%</td>
                     <td className="mono">{(row.pixel_auroc * 100).toFixed(1)}%</td>
                     <td className="mono">{(row.image_f1 * 100).toFixed(1)}%</td>
@@ -316,14 +438,14 @@ export function BenchmarkView({ categories, initialSummary }: BenchmarkViewProps
             <div className="visual-frame">
               <img src={resolveStaticUrl(categoryVisual.url)} alt={categoryVisual.label} />
               <div className="visual-caption">
-                <span>Task 5 Visual Comparison · {selectedCat.replace('_', ' ')}</span>
+                <span>4-Model Comparison · {selectedCat.replace('_', ' ')}</span>
               </div>
             </div>
           )}
         </div>
       </div>
 
-      {/* Task 5 Publication Charts Gallery */}
+      {/* Publication Charts Gallery */}
       {assets && assets.charts.length > 0 && activeChart && (
         <div className="card">
           <div
@@ -337,23 +459,21 @@ export function BenchmarkView({ categories, initialSummary }: BenchmarkViewProps
             }}
           >
             <div>
-              <h3 className="card-title">Task 5 Evaluation Charts</h3>
+              <h3 className="card-title">Evaluation Charts Gallery</h3>
               <p className="card-subtitle" style={{ marginBottom: 0 }}>
-                High-resolution charts generated during the unified 15-category benchmark.
+                High-resolution charts generated from the 15-category evaluation run.
               </p>
             </div>
-            <select
-              className="select-input"
-              style={{ width: 280 }}
-              value={selectedChartIdx}
-              onChange={(e) => setSelectedChartIdx(Number(e.target.value))}
-            >
-              {assets.charts.map((c, idx) => (
-                <option key={c.name} value={idx}>
-                  {c.label}
-                </option>
-              ))}
-            </select>
+            <CustomSelect
+              ariaLabel="Select chart"
+              value={String(selectedChartIdx)}
+              options={assets.charts.map((c, idx) => ({
+                value: String(idx),
+                label: c.label,
+              }))}
+              onChange={(v) => setSelectedChartIdx(Number(v))}
+              minWidth={260}
+            />
           </div>
           <div className="visual-frame" style={{ maxWidth: 940, margin: '0 auto' }}>
             <img src={resolveStaticUrl(activeChart.url)} alt={activeChart.label} />
