@@ -25,7 +25,7 @@ import type {
 import { AnimatedNumber } from './AnimatedNumber'
 import { Anomaly3DViewer } from './Anomaly3DViewer'
 import { FactoryCell3D } from './FactoryCell3D'
-import { ScoreGauge } from './ScoreGauge'
+import { RadialScoreArc } from './RadialScoreArc'
 import { SplitImageSlider } from './SplitImageSlider'
 
 interface InspectViewProps {
@@ -40,6 +40,7 @@ interface InspectViewProps {
 }
 
 type ViewportMode = 'split' | 'panels' | '3d'
+const VIEW_MODES: ViewportMode[] = ['split', 'panels', '3d']
 
 export function InspectView({
   models,
@@ -182,6 +183,8 @@ export function InspectView({
     link.click()
   }
 
+  const activeModeIndex = VIEW_MODES.indexOf(viewMode)
+
   return (
     <div>
       {/* Precision Industrial Station Header */}
@@ -322,8 +325,7 @@ export function InspectView({
             <strong>{selectedModelInfo.display_name}</strong> weights for <code>{category}</code>{' '}
             are not downloaded locally yet. Place <code>config.json</code> &amp;{' '}
             <code>{selectedModelInfo.artifact_file}</code> inside{' '}
-            <code>artifacts/{model}/{category}/</code> (or switch to <strong>EfficientAD-M</strong>
-            , which is Ready across all 15 categories).
+            <code>artifacts/{model}/{category}/</code>.
           </div>
         </div>
       )}
@@ -337,7 +339,7 @@ export function InspectView({
 
       {/* Animated Count-Up Telemetry Strip */}
       <div className="kpi-strip">
-        <div className="kpi-tile stagger-1">
+        <div className="kpi-tile">
           <span className="kpi-label">Line Pass / Reject</span>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
             <span className="kpi-value pass">
@@ -351,7 +353,7 @@ export function InspectView({
           <span className="kpi-sub">Active session counter</span>
         </div>
 
-        <div className="kpi-tile stagger-2">
+        <div className="kpi-tile">
           <span className="kpi-label">Anomaly Score</span>
           <span
             className={`kpi-value ${
@@ -372,7 +374,7 @@ export function InspectView({
           </span>
         </div>
 
-        <div className="kpi-tile stagger-3">
+        <div className="kpi-tile">
           <span className="kpi-label">Defect Coverage</span>
           <span className="kpi-value warn">
             <AnimatedNumber
@@ -388,7 +390,7 @@ export function InspectView({
           </span>
         </div>
 
-        <div className="kpi-tile stagger-4">
+        <div className="kpi-tile">
           <span className="kpi-label">Cycle Latency</span>
           <span className="kpi-value accent">
             <AnimatedNumber
@@ -407,8 +409,8 @@ export function InspectView({
 
       {/* Main 2-Column Optical Console + 3D Digital Twin Telemetry */}
       <div className="qc-grid">
-        {/* Left/Center: Live Optical Stage with Split / 3-Panel / 3D Surface Topology */}
-        <section className="card card-interactive">
+        {/* Left/Center: Live Optical Stage */}
+        <section className="card">
           <div
             style={{
               display: 'flex',
@@ -434,35 +436,40 @@ export function InspectView({
             </div>
 
             {activePrediction && (
-              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                <button
-                  type="button"
-                  className={`btn btn-secondary ${viewMode === 'split' ? 'active-mode' : ''}`}
-                  style={{ padding: '5px 10px', fontSize: '0.75rem' }}
-                  onClick={() => setViewMode('split')}
-                >
-                  <ImageIcon size={13} /> Split
-                </button>
-                <button
-                  type="button"
-                  className={`btn btn-secondary ${viewMode === 'panels' ? 'active-mode' : ''}`}
-                  style={{ padding: '5px 10px', fontSize: '0.75rem' }}
-                  onClick={() => setViewMode('panels')}
-                >
-                  <Grid3X3 size={13} /> 3-Panel
-                </button>
-                <button
-                  type="button"
-                  className={`btn btn-secondary ${viewMode === '3d' ? 'active-mode' : ''}`}
-                  style={{ padding: '5px 10px', fontSize: '0.75rem' }}
-                  onClick={() => setViewMode('3d')}
-                >
-                  <Box size={13} /> 3D Surface
-                </button>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                {/* Spring-Gliding Mode Switcher */}
+                <div className="mode-pill-track" role="tablist">
+                  <div
+                    className="mode-pill-glider"
+                    style={{ transform: `translateX(${activeModeIndex * 100}%)` }}
+                  />
+                  <button
+                    type="button"
+                    className={`mode-pill-btn ${viewMode === 'split' ? 'active' : ''}`}
+                    onClick={() => setViewMode('split')}
+                  >
+                    <ImageIcon size={13} /> Split
+                  </button>
+                  <button
+                    type="button"
+                    className={`mode-pill-btn ${viewMode === 'panels' ? 'active' : ''}`}
+                    onClick={() => setViewMode('panels')}
+                  >
+                    <Grid3X3 size={13} /> 3-Panel
+                  </button>
+                  <button
+                    type="button"
+                    className={`mode-pill-btn ${viewMode === '3d' ? 'active' : ''}`}
+                    onClick={() => setViewMode('3d')}
+                  >
+                    <Box size={13} /> 3D Surface
+                  </button>
+                </div>
+
                 <button
                   type="button"
                   className="btn btn-secondary"
-                  style={{ padding: '5px 10px', fontSize: '0.75rem' }}
+                  style={{ padding: '6px 10px', fontSize: '0.75rem' }}
                   onClick={handleDownloadOverlay}
                 >
                   <Download size={13} /> PNG
@@ -471,9 +478,9 @@ export function InspectView({
             )}
           </div>
 
-          {/* Precision Optical Viewport */}
+          {/* Precision Optical Viewport with Spring-Locking Focus Reticles */}
           <div
-            className="stage-viewport"
+            className={`stage-viewport ${loading ? 'is-scanning' : activePrediction ? 'is-locked' : ''}`}
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => {
               e.preventDefault()
@@ -488,8 +495,8 @@ export function InspectView({
 
             {loading && (
               <div className="scan-overlay">
-                <div className="scan-beam" />
-                <span>LASER SCANNING · {category.replace('_', ' ').toUpperCase()}...</span>
+                <div className="scan-sensor-trail" />
+                <span>ACQUIRING SURFACE PROFILE · {category.replace('_', ' ').toUpperCase()}</span>
               </div>
             )}
 
@@ -521,7 +528,7 @@ export function InspectView({
                 )}
 
                 {viewMode === 'panels' && (
-                  <div className="panel-grid-3">
+                  <div className="panel-grid-3 shutter-reveal">
                     <div className="visual-frame">
                       <img src={activePrediction.original_png} alt="Original" />
                       <div className="visual-caption">RAW OPTICS</div>
@@ -548,11 +555,11 @@ export function InspectView({
               </>
             ) : (
               <div className="empty-state">
-                <Crosshair size={30} style={{ color: '#e86f2c' }} />
+                <Crosshair size={30} style={{ color: '#60a5fa' }} />
                 <h3>Select a test part on the conveyor strip or drop an image</h3>
                 <p>
-                  Inspect parts with interactive split curtain comparison, 3-panel thermal views,
-                  and real-time <strong>3D Defect Surface Topology</strong>.
+                  Inspect parts with spring-calibrated split comparison, 3-panel thermal views, and
+                  real-time <strong>3D Defect Surface Topology</strong>.
                 </p>
               </div>
             )}
@@ -598,7 +605,7 @@ export function InspectView({
           </div>
         </section>
 
-        {/* Right Telemetry Stack: Live 3D Factory Cell + Decision + Performance */}
+        {/* Right Telemetry Stack: Live 3D Factory Cell + Radial Precision Arc + Performance */}
         <aside style={{ display: 'flex', flexDirection: 'column', gap: 15 }}>
           {/* 1. Interactive 3D Qualora Factory Inspection Cell */}
           <FactoryCell3D
@@ -608,14 +615,14 @@ export function InspectView({
             height={226}
           />
 
-          {/* 2. Score Gauge + Optional Ground Truth */}
+          {/* 2. Precision Radial SVG Arc Gauge + Optional Ground Truth */}
           <div className="card" style={{ padding: '15px 17px' }}>
             <h3 className="card-title" style={{ marginBottom: 10 }}>
               Decision Telemetry
             </h3>
             {activePrediction ? (
               <>
-                <ScoreGauge
+                <RadialScoreArc
                   score={activePrediction.anomaly_score}
                   threshold={activePrediction.image_threshold}
                   status={activePrediction.status}

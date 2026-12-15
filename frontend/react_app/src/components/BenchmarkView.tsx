@@ -22,7 +22,7 @@ interface BenchmarkViewProps {
   initialSummary?: EvaluationSummaryResponse | null
 }
 
-const MODEL_COLORS = ['#e86f2c', '#22a06b', '#4c82c3', '#9aa1ab']
+const MODEL_COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#94a3b8']
 
 export function BenchmarkView({ categories, initialSummary }: BenchmarkViewProps) {
   const [summary, setSummary] = useState<EvaluationSummaryResponse | null>(initialSummary ?? null)
@@ -112,10 +112,10 @@ export function BenchmarkView({ categories, initialSummary }: BenchmarkViewProps
   const activeChart = assets?.charts[selectedChartIdx]
 
   const advisorIcon = (idx: number) => {
-    if (idx === 0) return <ShieldCheck size={17} style={{ color: '#e86f2c' }} />
-    if (idx === 1) return <Award size={17} style={{ color: '#22a06b' }} />
-    if (idx === 2) return <Clock size={17} style={{ color: '#d9822b' }} />
-    return <Cpu size={17} style={{ color: '#9aa1ab' }} />
+    if (idx === 0) return <ShieldCheck size={17} style={{ color: '#60a5fa' }} />
+    if (idx === 1) return <Award size={17} style={{ color: '#34d399' }} />
+    if (idx === 2) return <Clock size={17} style={{ color: '#fbbf24' }} />
+    return <Cpu size={17} style={{ color: '#94a3b8' }} />
   }
 
   return (
@@ -148,7 +148,7 @@ export function BenchmarkView({ categories, initialSummary }: BenchmarkViewProps
                   fontWeight: 700,
                   textTransform: 'uppercase',
                   letterSpacing: '0.05em',
-                  color: '#e86f2c',
+                  color: '#60a5fa',
                 }}
               >
                 {rec.use_case}
@@ -171,7 +171,7 @@ export function BenchmarkView({ categories, initialSummary }: BenchmarkViewProps
       {/* Macro Chart + Summary Table */}
       <div className="card">
         <h3 className="card-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <BarChart3 size={17} style={{ color: '#e86f2c' }} /> 15-Category Macro Performance (%)
+          <BarChart3 size={17} style={{ color: '#60a5fa' }} /> 15-Category Macro Performance (%)
         </h3>
         <p className="card-subtitle">
           Macro average across all 15 MVTec categories (Image AUROC, Pixel AUROC, Image F1, Pixel
@@ -181,20 +181,20 @@ export function BenchmarkView({ categories, initialSummary }: BenchmarkViewProps
         <div style={{ width: '100%', height: 320, marginBottom: 20 }}>
           <ResponsiveContainer>
             <BarChart data={macroBarData} margin={{ top: 8, right: 16, left: 0, bottom: 4 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#282c32" />
-              <XAxis dataKey="metric" tick={{ fontSize: 12, fill: '#9aa1ab' }} />
-              <YAxis domain={[0, 100]} tick={{ fontSize: 12, fill: '#9aa1ab' }} unit="%" />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.14)" />
+              <XAxis dataKey="metric" tick={{ fontSize: 12, fill: '#94a3b8' }} />
+              <YAxis domain={[0, 100]} tick={{ fontSize: 12, fill: '#94a3b8' }} unit="%" />
               <Tooltip
                 formatter={(val: number) => [`${val.toFixed(1)}%`, '']}
                 contentStyle={{
-                  backgroundColor: '#181a1e',
-                  borderRadius: 6,
-                  border: '1px solid #373c44',
-                  color: '#eceef1',
+                  backgroundColor: '#0e1523',
+                  borderRadius: 8,
+                  border: '1px solid rgba(148,163,184,0.24)',
+                  color: '#f1f5f9',
                   fontSize: '0.82rem',
                 }}
               />
-              <Legend wrapperStyle={{ fontSize: '0.82rem', color: '#9aa1ab' }} />
+              <Legend wrapperStyle={{ fontSize: '0.82rem', color: '#94a3b8' }} />
               {modelKeys.map((key, idx) => (
                 <Bar
                   key={key}

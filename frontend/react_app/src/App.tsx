@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { type MouseEvent as ReactMouseEvent, useEffect, useState } from 'react'
 import {
   BarChart3,
   Cpu,
@@ -31,6 +31,7 @@ import type {
 } from './types/api'
 
 type TabId = 'inspect' | 'batch' | 'compare' | 'benchmark'
+const TAB_ORDER: TabId[] = ['inspect', 'batch', 'compare', 'benchmark']
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<TabId>('inspect')
@@ -86,15 +87,25 @@ export default function App() {
     setHistory((prev) => [entry, ...prev].slice(0, 25))
   }
 
+  // Passive cursor-tracked specular rim highlight across cards
+  const handleWorkspacePointerMove = (e: ReactMouseEvent<HTMLElement>) => {
+    const cards = e.currentTarget.querySelectorAll<HTMLElement>('.card, .kpi-tile')
+    for (const el of cards) {
+      const rect = el.getBoundingClientRect()
+      el.style.setProperty('--mx', `${e.clientX - rect.left}px`)
+      el.style.setProperty('--my', `${e.clientY - rect.top}px`)
+    }
+  }
+
+  const activeNavIndex = TAB_ORDER.indexOf(activeTab)
+
   return (
     <div className="app-shell">
       {/* Qualora Matte Factory Command Rail */}
       <aside className="sidebar">
         <div>
           <div className="brand">
-            <div className="brand-mark-wrap">
-              <QualoraLogo size={38} />
-            </div>
+            <QualoraLogo size={38} />
             <div>
               <span className="brand-title">Qualora</span>
               <span className="brand-sub">AOI Vision OS</span>
@@ -102,6 +113,12 @@ export default function App() {
           </div>
 
           <nav className="sidebar-nav" aria-label="Primary navigation">
+            {/* Physical Spring-Gliding Active Nav Indicator */}
+            <div
+              className="nav-glider"
+              style={{ transform: `translateY(${activeNavIndex * 44}px)` }}
+            />
+
             <button
               type="button"
               className={`nav-item ${activeTab === 'inspect' ? 'active' : ''}`}
@@ -153,7 +170,6 @@ export default function App() {
 
         {/* Bottom Factory Cell Hardware Status */}
         <div className="station-card">
-          <div className="station-hazard-line" />
           <div
             style={{
               display: 'flex',
@@ -183,7 +199,7 @@ export default function App() {
               marginBottom: 6,
             }}
           >
-            <Cpu size={14} style={{ flexShrink: 0, color: '#e86f2c' }} />
+            <Cpu size={14} style={{ flexShrink: 0, color: '#60a5fa' }} />
             <span
               style={{
                 overflow: 'hidden',
@@ -214,8 +230,8 @@ export default function App() {
         </div>
       </aside>
 
-      {/* Main Content Workspace */}
-      <main className="workspace">
+      {/* Main Content Workspace with Cursor-Tracked Specular Border Rim */}
+      <main className="workspace spotlight-surface" onMouseMove={handleWorkspacePointerMove}>
         {bootLoading ? (
           <div className="card empty-state animate-in">
             <h3>Initializing Qualora AOI Station...</h3>

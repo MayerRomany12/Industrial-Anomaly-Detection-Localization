@@ -130,7 +130,7 @@ st.markdown(
     .advisor-card {
         background: #181a1e;
         border: 1px solid #282c32;
-        border-top: 2px solid #e86f2c;
+        border-top: 2px solid #3b82f6;
         border-radius: 8px;
         padding: 1rem 1.1rem;
         height: 100%;
@@ -140,7 +140,7 @@ st.markdown(
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.05em;
-        color: #e86f2c;
+        color: #60a5fa;
         margin-bottom: 0.35rem;
     }
     .advisor-model {
@@ -871,7 +871,7 @@ with tab_benchmark:
                 color="display_name",
                 barmode="group",
                 range_y=[0, 1.05],
-                color_discrete_sequence=["#e86f2c", "#22a06b", "#4c82c3", "#9aa1ab"],
+                color_discrete_sequence=["#3b82f6", "#10b981", "#f59e0b", "#94a3b8"],
                 labels={"display_name": "Model"},
             )
             fig_bar.update_layout(
@@ -897,7 +897,7 @@ with tab_benchmark:
                     "image_auroc": "Image AUROC",
                     "display_name": "Model",
                 },
-                color_discrete_sequence=["#e86f2c", "#22a06b", "#4c82c3", "#9aa1ab"],
+                color_discrete_sequence=["#3b82f6", "#10b981", "#f59e0b", "#94a3b8"],
             )
             fig_scatter.update_traces(textposition="top center")
             fig_scatter.update_layout(
